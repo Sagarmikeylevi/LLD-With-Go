@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/Sagarmikeylevi/LLD-With-Go/01-go-foundations/01-structs-and-methods/examples/library/library"
+	"github.com/Sagarmikeylevi/LLD-With-Go/01-go-foundations/01-structs-and-methods/examples/library"
 )
 
 func main() {
