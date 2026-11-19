@@ -35,14 +35,16 @@ type orderService struct {
 	orderRepo     OrderRepository
 	menuRepo      MenuRepository
 	emailNotifier Notifier
+	smsNotifier   Notifier
 	logger        Logger
 }
 
-func NewService(orderRepo OrderRepository, menuRepo MenuRepository, emailNotifier Notifier, logger Logger) *orderService {
+func NewService(orderRepo OrderRepository, menuRepo MenuRepository, emailNotifier, smsNotifier Notifier, logger Logger) *orderService {
 	return &orderService{
 		orderRepo:     orderRepo,
 		menuRepo:      menuRepo,
 		emailNotifier: emailNotifier,
+		smsNotifier:   smsNotifier,
 		logger:        logger,
 	}
 }
@@ -144,4 +146,54 @@ func (s *orderService) GetOrderStatus(orderID string) (OrderStatus, error) {
 	}
 
 	return order.Status, nil
+}
+
+func (s *orderService) UpdateOrderStatus(orderID string, status OrderStatus) error {
+	validStatuses := map[OrderStatus][]OrderStatus{
+		StatusPlaced:    {StatusPreparing, StatusCancelled},
+		StatusPreparing: {StatusReady, StatusCancelled},
+		StatusReady:     {StatusDelivered},
+		StatusDelivered: {},
+		StatusCancelled: {},
+	}
+
+	order, err := s.orderRepo.GetByID(orderID)
+	if err != nil {
+		return err
+	}
+
+	allowed, exists := validStatuses[order.Status]
+	if !exists {
+		return fmt.Errorf("unknown current status: %s", order.Status)
+	}
+
+	valid := false
+	for _, allowedStatus := range allowed {
+		if allowedStatus == status {
+			valid = true
+			break
+		}
+	}
+
+	if !valid {
+		return fmt.Errorf("cannot transition from %s to %s", order.Status, status)
+	}
+
+	if err := s.orderRepo.ChangeStatus(order.ID, status); err != nil {
+		return err
+	}
+
+	switch status {
+	case StatusPreparing:
+		s.smsNotifier.Send(fmt.Sprintf("Order #%s is now being prepared!", orderID))
+	case StatusReady:
+		s.smsNotifier.Send(fmt.Sprintf("Order #%s is ready for pickup!", orderID))
+	case StatusDelivered:
+		s.emailNotifier.Send(fmt.Sprintf("Order #%s has been delivered. Enjoy your meal!", orderID))
+		s.smsNotifier.Send(fmt.Sprintf("Order #%s delivered. Rate your experience!", orderID))
+	}
+
+	s.logger.Log(fmt.Sprintf("%s - Order #%s status changed to %s", time.Now().Format(time.RFC3339), orderID, status))
+
+	return nil
 }

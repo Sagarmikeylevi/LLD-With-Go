@@ -19,6 +19,15 @@ func (r *orderRepository) Save(order Order) error {
 	return nil
 }
 
+func (r *orderRepository) GetAllOrders() []Order {
+	orders := []Order{}
+	for _, order := range r.orders {
+		orders = append(orders, order)
+	}
+
+	return orders
+}
+
 func (r *orderRepository) GetByID(orderID string) (Order, error) {
 	order, exists := r.orders[orderID]
 	if !exists {

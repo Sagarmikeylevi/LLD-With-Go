@@ -12,6 +12,13 @@ const (
 	StatusCancelled OrderStatus = "cancelled"
 )
 
+type ReportType string
+
+const (
+	ReportSummary ReportType = "summary"
+	ReportItems   ReportType = "items"
+)
+
 type Order struct {
 	ID         string
 	CustomerID string
