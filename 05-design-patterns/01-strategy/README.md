@@ -4,7 +4,7 @@
 
 The Strategy pattern defines a **family of algorithms, encapsulates each one, and makes them interchangeable**. The caller selects which algorithm to use at runtime without changing the code that uses it.
 
-The core idea: extract the part that varies (the algorithm) behind an interface. Swap implementations freely. The context — the struct that uses the algorithm — never needs to change.
+The core idea: extract the part that varies (the algorithm) behind an interface. Swap implementations freely. The context — the struct that *holds* the algorithm — never needs to change.
 
 This is the most common pattern in LLD interviews. It shows up everywhere: payment methods, sorting strategies, pricing rules, discount calculation, route selection. If you learn one pattern, learn this one.
 
@@ -31,7 +31,7 @@ This violates OCP — every new discount type means editing this function. It al
 
 The problem: **the algorithm (discount calculation) is hardcoded into the caller**.
 
-## What it looks like in Go
+## How it solves it
 
 Define an interface for the algorithm:
 
@@ -70,7 +70,7 @@ func (f FlatDiscount) Calculate(total float64) float64 {
 }
 ```
 
-The context holds the strategy as an interface:
+The context holds the strategy as a field and delegates to it:
 
 ```go
 type OrderService struct {
@@ -86,7 +86,7 @@ func (o *OrderService) FinalPrice(total float64) float64 {
 }
 ```
 
-The caller decides which strategy to use:
+The caller decides which strategy to inject:
 
 ```go
 // Regular customer — 5% off
@@ -104,7 +104,7 @@ fmt.Println(svc.FinalPrice(100)) // 100
 
 Adding a new discount type — say, "buy 2 get 1 free" — means adding a new struct that implements `DiscountStrategy`. Nothing else changes.
 
-## Strategy vs a plain function
+### Strategy vs a plain function
 
 In Go, you can also pass a function instead of an interface when the strategy is stateless and simple:
 
@@ -116,23 +116,53 @@ type OrderService struct {
 }
 ```
 
-Use a function when:
-- The strategy has no state
-- There is only one method in the interface
-- You want less boilerplate
+Use a **function** when: the strategy has no state and there is only one method.
 
-Use an interface when:
-- The strategy carries configuration (like `PercentageDiscount{Percent: 5}`)
-- You need to store or pass multiple strategies together
-- You want to identify the strategy type at runtime
+Use an **interface** when: the strategy carries configuration (like `PercentageDiscount{Percent: 5}`) or you need to identify the strategy type at runtime.
 
-For LLD interviews, **the interface form is expected** because it's explicit, extensible, and demonstrably a named pattern.
+For LLD interviews, **the interface form is expected** — it's explicit, extensible, and demonstrably a named pattern.
 
-## How to spot where Strategy applies
+## The structure
+
+```
+  ┌──────────────────────────┐
+  │       Context            │
+  │  - strategy Strategy     │   ← holds the interface
+  │  + DoWork()              │   ← delegates to strategy
+  └──────────────────────────┘
+               │
+               │ calls
+               ▼
+  ┌──────────────────────────┐
+  │      <<interface>>       │
+  │       Strategy           │
+  │    + Execute()           │   ← algorithm contract
+  └──────────────────────────┘
+               ▲
+    ┌──────────┼──────────┐
+    │          │          │
+┌──────────┐ ┌──────────┐ ┌──────────┐
+│ConcreteA │ │ConcreteB │ │ConcreteC │   ← one per variant
+└──────────┘ └──────────┘ └──────────┘
+```
+
+**Roles:**
+- **Strategy interface** — declares the algorithm contract
+- **Concrete strategies** — implement the interface, one per variant
+- **Context** — holds a strategy field, delegates the variable step to it
+
+## When to use
 
 Ask: "Is there a step in this process that can be done in more than one way?"
 
 If yes, that step is a candidate for Strategy.
+
+| Signal | Example |
+|---|---|
+| A step in a process varies by context or input | Discount calculation changes per customer type |
+| You have an `if/else` or `switch` selecting between algorithms | `if type == "bubble" … else if type == "merge"` |
+| You want to test an algorithm independently of the struct that uses it | Test `PercentageDiscount` without constructing `OrderService` |
+| The algorithm may need to change at runtime | Swap payment method mid-session |
 
 | Problem | Variable step | Strategy interface |
 |---|---|---|
@@ -140,36 +170,7 @@ If yes, that step is a candidate for Strategy.
 | Payment system | Payment method (card, UPI, wallet) | `PaymentStrategy` |
 | Sorting system | Sort algorithm (quicksort, mergesort) | `SortStrategy` |
 | Navigation app | Route type (fastest, shortest, scenic) | `RouteStrategy` |
-| Logger | Output destination (file, console, remote) | `LogStrategy` |
 | Splitwise | Split type (equal, percentage, exact) | `SplitStrategy` |
-
-If you see an `if/else` or `switch` that selects between algorithms, that's Strategy waiting to be extracted.
-
-## The structure
-
-```
-         ┌──────────────────┐
-         │   <<interface>>  │
-         │  SomeStrategy    │
-         │  + Execute()     │
-         └──────────────────┘
-                  ▲
-       ┌──────────┼──────────┐
-       │          │          │
-  ┌────────┐ ┌────────┐ ┌────────┐
-  │ConcreteA│ │ConcreteB│ │ConcreteC│
-  └────────┘ └────────┘ └────────┘
-
-  ┌──────────────────────────┐
-  │        Context           │
-  │  - strategy SomeStrategy │
-  │  + DoWork()              │
-  └──────────────────────────┘
-```
-
-- **Strategy interface** — declares the algorithm contract
-- **Concrete strategies** — implement the interface, one per variant
-- **Context** — holds a strategy, delegates the variable step to it
 
 ## Common mistakes
 
@@ -180,16 +181,6 @@ If you see an `if/else` or `switch` that selects between algorithms, that's Stra
 | Putting strategy selection logic in the context | Context ends up with the same `if/else` you were trying to remove | Move selection to the caller or a factory |
 | Stateful strategies shared across goroutines | Race conditions if strategy holds mutable state | Make strategies stateless, or document that they are not safe for concurrent use |
 | Naming the interface after a specific algorithm | `SortStrategy` is fine; `QuickSortStrategy` as an interface name is not | Name the interface after the role, not the implementation |
-
-## Key takeaways
-
-| Concept | What it means |
-|---|---|
-| Encapsulate what varies | The algorithm changes; the context stays the same |
-| Program to an interface | Context depends on `DiscountStrategy`, not `PercentageDiscount` |
-| Open for extension, closed for modification | New strategy = new struct, no edits to existing code |
-| Replaces conditionals | An `if/else` or `switch` on algorithm type is a Strategy smell |
-| Composable | A context can hold multiple strategies for different steps |
 
 ## Exercises
 
@@ -218,7 +209,7 @@ Build a sorting context that sorts `[]int` using a swappable strategy:
   - `InsertionSort` — implement insertion sort
 - `Sorter` struct — holds a `SortStrategy`, has a `Sort(data []int) []int` method
 - Write tests that verify both strategies produce a correctly sorted slice
-- Bonus: make `Sorter` accept a `[]int` and return a new sorted slice rather than sorting in place, so the original is not mutated
+- Bonus: make `Sorter` return a new sorted slice rather than sorting in place, so the original is not mutated
 
 **Exercise 3 — Discount engine:**
 
