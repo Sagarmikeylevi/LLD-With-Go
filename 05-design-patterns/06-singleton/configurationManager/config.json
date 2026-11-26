@@ -1,0 +1,6 @@
+{
+    "DBHost": "localhost",
+    "DBPort": 5432,
+    "LogLevel": "info",
+    "MaxRetries": 3
+}
