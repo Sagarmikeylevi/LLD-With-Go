@@ -27,3 +27,23 @@ func (r *SlotRepository) Add(floor *entity.Floor, slotType types.Size) *entity.S
 	r.slots[slot.Id] = slot
 	return r.slots[slot.Id]
 }
+
+func (r *SlotRepository) GetAvailableSlotsByType(floorId string, slotType types.Size) []*entity.Slot {
+	res := []*entity.Slot{}
+
+	for _, slot := range r.slots {
+		if slot.Floor.Id == floorId && slot.SlotType == slotType && slot.IsAvailable {
+			res = append(res, slot)
+		}
+	}
+
+	return res
+}
+
+func (r *SlotRepository) MarkSlotOccupied(slotId string) {
+	r.slots[slotId].IsAvailable = false
+}
+
+func (r *SlotRepository) MarkSlotAvailable(slotId string) {
+	r.slots[slotId].IsAvailable = true
+}

@@ -26,3 +26,15 @@ func (r *Floorepository) Add(parkingLot *entity.ParkingLot, floorNum, capacity i
 	r.floors[floor.Id] = floor
 	return r.floors[floor.Id]
 }
+
+func (r *Floorepository) GetFloors(parkingLotId string) []*entity.Floor {
+	res := []*entity.Floor{}
+
+	for _, floor := range r.floors {
+		if floor.ParkingLot.Id == parkingLotId {
+			res = append(res, floor)
+		}
+	}
+
+	return res
+}
