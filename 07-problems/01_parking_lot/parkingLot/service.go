@@ -1,7 +1,9 @@
 package parkinglot
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"sort"
 	"time"
 
@@ -86,4 +88,31 @@ func (s *Service) ParkVehicle(parkingLot *entity.ParkingLot, vehicleType types.S
 	ticket := s.ticketRepo.GenerateTicket(parkingLot, vehicle, selectedSlot, time.Now())
 
 	return ticket, nil
+}
+
+func (s *Service) GenerateParkingFee(ticket *entity.Ticket, exitTime time.Time) (float64, error) {
+	if !exitTime.After(ticket.EntryTime) {
+		return 0, errors.New("invalid exit time")
+	}
+
+	duration := math.Ceil(exitTime.Sub(ticket.EntryTime).Hours())
+
+	fee := duration * (ticket.ParkingLot.Rates[ticket.Slot.SlotType])
+
+	return s.ticketRepo.StoreFeeDetails(ticket.Id, fee, exitTime).Price, nil
+}
+
+func (s *Service) ProcessCheckout(ticket *entity.Ticket) error {
+	if ticket.Price == 0 {
+		return fmt.Errorf("fee not generated for ticket %s, call GenerateParkingFee first", ticket.Id)
+	}
+
+	if ticket.Status == types.Paid {
+		return fmt.Errorf("ticket %s is already paid", ticket.Id)
+	}
+	s.ticketRepo.Pay(ticket.Id)
+
+	s.slotRepo.MarkSlotAvailable(ticket.Slot.Id)
+
+	return nil
 }

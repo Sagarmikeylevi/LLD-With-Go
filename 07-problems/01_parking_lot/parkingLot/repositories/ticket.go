@@ -18,6 +18,15 @@ func NewTicketRepository() *TicketRepository {
 	}
 }
 
+func (r *TicketRepository) GetTicketById(id string) *entity.Ticket {
+	ticket, exists := r.tickets[id]
+	if !exists {
+		return nil
+	}
+
+	return ticket
+}
+
 func (r *TicketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle *entity.Vehicle, slot *entity.Slot, entryTime time.Time) *entity.Ticket {
 	ticket := &entity.Ticket{
 		Id:         "t-" + uuid.NewString(),
@@ -31,4 +40,14 @@ func (r *TicketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle
 
 	r.tickets[ticket.Id] = ticket
 	return r.tickets[ticket.Id]
+}
+
+func (r *TicketRepository) StoreFeeDetails(ticketId string, price float64, exitTime time.Time) *entity.Ticket {
+	r.tickets[ticketId].Price = price
+	r.tickets[ticketId].ExitTime = exitTime
+	return r.tickets[ticketId]
+}
+
+func (r *TicketRepository) Pay(ticketId string) {
+	r.tickets[ticketId].Status = types.Paid
 }
