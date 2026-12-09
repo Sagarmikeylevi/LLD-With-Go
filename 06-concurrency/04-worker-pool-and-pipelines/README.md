@@ -317,16 +317,17 @@ Build a worker pool that processes a batch of jobs and collects results:
 - Collect all results from the results channel and print them after all workers finish
 - Verify: total wall time should be ~50ms (20 jobs / 4 workers × 10ms), not ~200ms
 
-**Exercise 2 — Three-stage pipeline:**
+**Exercise 2 — Struct pipeline (log processor):**
 
-Build a pipeline that generates numbers, filters odds, and doubles the remaining values:
+Build a three-stage pipeline that processes log entries as structs, not plain ints:
 
-- Write `generate(n int) <-chan int` — sends `1` through `n`, closes when done
-- Write `filterOdd(in <-chan int) <-chan int` — only forwards even numbers
-- Write `double(in <-chan int) <-chan int` — multiplies each value by 2
-- Chain them in `main`: `generate(10) → filterOdd → double`
-- Print all values from the final stage
-- Expected: `4 8 12 16 20` (evens 2,4,6,8,10 doubled)
+- Define a `LogEntry` struct with `ID int`, `Level string` (`"INFO"`, `"WARN"`, `"ERROR"`), and `Message string`
+- Write `generate(entries []LogEntry) <-chan LogEntry` — sends all entries into a channel, closes when done
+- Write `filterErrors(in <-chan LogEntry) <-chan LogEntry` — only forwards entries where `Level == "ERROR"`
+- Write `format(in <-chan LogEntry) <-chan string` — transforms each `LogEntry` into a formatted string: `"[ERROR] #<ID>: <Message>"`
+- Chain them in `main`: `generate → filterErrors → format`
+- In `main`, create a slice of 6 log entries mixing INFO, WARN, and ERROR levels, run the pipeline, and print each formatted string
+- Notice: the output type changes across stages (`LogEntry → LogEntry → string`) — pipelines don't have to stay the same type
 
 **Exercise 3 — Fan-out and fan-in:**
 
