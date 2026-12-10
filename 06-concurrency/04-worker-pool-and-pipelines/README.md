@@ -329,14 +329,18 @@ Build a three-stage pipeline that processes log entries as structs, not plain in
 - In `main`, create a slice of 6 log entries mixing INFO, WARN, and ERROR levels, run the pipeline, and print each formatted string
 - Notice: the output type changes across stages (`LogEntry → LogEntry → string`) — pipelines don't have to stay the same type
 
-**Exercise 3 — Fan-out and fan-in:**
+**Exercise 3 — Fan-out and fan-in (order discount processor):**
 
-Parallelize a slow pipeline stage using fan-out and fan-in:
+You have a stream of orders coming in. Applying a discount to each order is slow (network call to a pricing service). Use fan-out to process orders in parallel across 3 workers, then fan-in their results back into one stream for the consumer:
 
-- Reuse the `generate` and `square` stage functions from above (or write new ones)
-- Write a `merge(channels ...<-chan int) <-chan int` function that fans in multiple channels into one using a WaitGroup and forwarding goroutines
-- In `main`, generate numbers `1` through `9`, fan them out to 3 `square` workers all reading from the same input channel, merge their outputs, and print the results
-- Note: the output order will vary — that's expected
+- Define an `Order` struct with `ID int` and `Price float64`
+- Define a `DiscountedOrder` struct with `ID int`, `Original float64`, and `Discounted float64` (discounted = `Price * 0.9`)
+- Write `orderSource(orders []Order) <-chan Order` — sends all orders into a channel, closes when done
+- Write `applyDiscount(id int, in <-chan Order) <-chan DiscountedOrder` — reads from the shared input channel, simulates slow work with `time.Sleep(50 * time.Millisecond)`, computes the discounted price, and sends to its own output channel — close it when `in` is exhausted
+- Write `fanIn(channels ...<-chan DiscountedOrder) <-chan DiscountedOrder` — fans in all worker output channels into one using a WaitGroup and one forwarding goroutine per input channel
+- In `main`, create 9 orders, fan out to 3 `applyDiscount` workers all reading from the same `orderSource` channel, merge their outputs, and print each result
+- Verify: total time should be ~150ms (9 orders / 3 workers × 50ms), not ~450ms
+- Notice: results arrive out of order — workers race to finish, fastest one sends first
 
 **Exercise 4 — Pipeline with a worker pool stage:**
 
