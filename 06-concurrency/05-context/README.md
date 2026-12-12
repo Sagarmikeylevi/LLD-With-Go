@@ -433,8 +433,8 @@ Pass a request ID through three layers of function calls using `context.WithValu
 
 Build a two-stage pipeline where cancelling the context stops both stages:
 
-- Write `generate(ctx context.Context, nums []int) <-chan int` — a source stage that sends each number into the channel but exits early if `ctx.Done()` fires (use `select` on each send); close the output channel on return
+- Write `generate(ctx context.Context) <-chan int` — a source stage that produces an infinite stream of integers (1, 2, 3, ...); use `select` on each send so it exits immediately when `ctx.Done()` fires; close the output channel on return
 - Write `square(ctx context.Context, in <-chan int) <-chan int` — a transform stage that squares each value; also exits if `ctx.Done()` fires; close the output channel on return
-- In `main`, create a context with `WithCancel`, pass 10 numbers through the pipeline, and cancel the context after 3 results have been printed
-- Observe: the pipeline drains partially and both goroutines exit cleanly — no goroutine leak
+- In `main`, create a context with `WithCancel`, run the pipeline, and cancel the context after 3 results have been printed
+- Observe: both goroutines exit cleanly after cancellation — no goroutine leak
 - Print `"pipeline cancelled: <err>"` after the `for range` loop on the final channel exits
