@@ -1,0 +1,13 @@
+Exercise 1 — Split a bloated order service
+
+You have an OrderService that handles everything: it validates order data, calculates
+the total price (sum of item prices with 10% tax), saves the order to an in-memory
+store, and prints a confirmation to stdout — all in a single PlaceOrder method.
+
+Structs:
+
+  Order     { ID, CustomerID string | Items []OrderItem | Total float64 | Status string }
+  OrderItem { Name string | Price float64 | Quantity int }
+
+The OrderService violates SRP — it has multiple reasons to change. Refactor it so
+that each responsibility is isolated and a change in one area does not affect the others.
