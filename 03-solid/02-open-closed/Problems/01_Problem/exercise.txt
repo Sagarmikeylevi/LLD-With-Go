@@ -1,0 +1,32 @@
+Exercise 1 — Build a payment processing system open to extension, closed to modification
+
+Build a payment processing system where new payment methods can be added without
+touching any existing code — only new code is added.
+
+Interfaces and structs:
+
+  PaymentMethod interface { Pay(amount float64) error | Name() string }
+
+  CreditCard   { CardNumber string | ExpiryDate string }
+  PayPal       { Email string }
+  BankTransfer { AccountNumber string | BankCode string }
+
+  Each Pay method prints a confirmation, for example:
+    CreditCard:   "Processing credit card payment of $50.00 on card ending 1234"
+    PayPal:       "Processing PayPal payment of $50.00 to user@example.com"
+    BankTransfer: "Processing bank transfer of $50.00 to account 987654 at HDFC"
+
+  PaymentProcessor { method PaymentMethod }
+    Process(amount float64) error  — delegates to the PaymentMethod
+
+In main():
+  - Process payments through CreditCard, PayPal, and BankTransfer
+  - Print the result of each
+
+Verify OCP:
+  Add CryptoWallet (has WalletAddress string). You should only add the new struct —
+  PaymentProcessor and all existing payment methods must remain unchanged.
+
+Bonus:
+  Add a PaymentLogger that wraps any PaymentMethod and logs before and after the
+  payment. This is the decorator pattern — a natural companion to OCP.
