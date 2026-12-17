@@ -1,0 +1,29 @@
+Exercise — Worker management system
+
+A company has three types of workers, each with different capabilities:
+
+  HumanWorker  — works, eats lunch, attends meetings, clocks in and clocks out
+  RobotWorker  — works and requires maintenance
+  InternWorker — works and eats lunch
+
+Each worker type should only implement the capabilities it actually has.
+No worker should be forced to implement a method it cannot genuinely do.
+
+Build two functions:
+
+  StartWork   — accepts any worker and calls Work() on it
+  RunShift    — runs a full day for a worker that can do it all:
+                clock in → work → eat lunch → attend meeting → clock out
+
+Each method should print what the worker is doing:
+  Work()          → "Human is working"
+  EatLunch()      → "Human is eating lunch"
+  AttendMeeting() → "Human is attending a meeting"
+  ClockIn()       → "Human clocked in"
+  ClockOut()      → "Human clocked out"
+  Maintenance()   → "Robot is under maintenance"
+
+In main():
+  - Call StartWork for all three workers
+  - Call RunShift for the worker that qualifies
+  - Trigger Maintenance on the robot
