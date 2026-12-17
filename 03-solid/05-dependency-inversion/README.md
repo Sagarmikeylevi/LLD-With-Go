@@ -166,13 +166,13 @@ This makes it impossible to create an `OrderService` without providing its depen
 
 ## How to identify DIP violations
 
-| Question | If yes… |
-|---|---|
-| **Does your business logic import a database driver, HTTP client, or file system package?** | It's coupled to infrastructure. Introduce an interface owned by the business layer. |
-| **Can you test the business logic without standing up external services?** | If no, the dependencies are concrete, not abstract. |
-| **When you swap infrastructure (e.g., Postgres to DynamoDB), do business logic files change?** | The high-level module depends on the low-level module directly. Invert it. |
-| **Does a struct create its own dependencies internally with `NewXxx()` calls?** | It controls its own wiring. Move creation to the caller and inject instead. |
-| **Does a package import a package from a "lower" architectural layer?** | The dependency arrow points downward, but DIP says both should point toward abstractions. |
+| Question                                                                                       | If yes…                                                                                   |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Does your business logic import a database driver, HTTP client, or file system package?**    | It's coupled to infrastructure. Introduce an interface owned by the business layer.       |
+| **Can you test the business logic without standing up external services?**                     | If no, the dependencies are concrete, not abstract.                                       |
+| **When you swap infrastructure (e.g., Postgres to DynamoDB), do business logic files change?** | The high-level module depends on the low-level module directly. Invert it.                |
+| **Does a struct create its own dependencies internally with** `NewXxx()` **calls?**            | It controls its own wiring. Move creation to the caller and inject instead.               |
+| **Does a package import a package from a "lower" architectural layer?**                        | The dependency arrow points downward, but DIP says both should point toward abstractions. |
 
 ---
 
@@ -322,72 +322,3 @@ The business logic is the stable core. Infrastructure adapts around it. `main()`
 | **Constructor functions** | `NewXxx(deps...)` makes required dependencies explicit and catches missing dependencies at compile time |
 
 ---
-
-## Exercises
-
-### Exercise 1 — User registration service
-
-Build a user registration system with:
-
-- `UserService` that handles registration logic (validate email format, check for duplicates, hash password, save user, send welcome email)
-- The service must depend only on interfaces, never concrete types
-
-Define interfaces for:
-- `UserStore` — saves and finds users
-- `PasswordHasher` — hashes and verifies passwords
-- `WelcomeMailer` — sends welcome emails
-
-Write at least two concrete implementations:
-- `InMemoryUserStore` and a `MapUserStore` (both satisfy `UserStore`)
-- `BcryptHasher` (satisfies `PasswordHasher`)
-- `ConsoleMailer` that prints to stdout (satisfies `WelcomeMailer`)
-
-Wire everything in a `main()` composition root.
-
-- **Verify DIP**: swap `InMemoryUserStore` for `MapUserStore` without changing `UserService`
-- **Verify testability**: write a test for `UserService.Register` using mock implementations — no real hashing, no real storage
-
-### Exercise 2 — Logging pipeline
-
-Build a logging system where:
-
-- `AppLogger` is the high-level module that business code calls (`Info`, `Error`, `Warn`)
-- Log output can go to different destinations: console, file, or an in-memory buffer
-
-Define a `LogWriter` interface owned by the logger package. Implement:
-- `ConsoleWriter` — prints to stdout
-- `FileWriter` — appends to a file
-- `BufferWriter` — stores log lines in a slice (useful for testing)
-
-Add a `MultiWriter` that fans out to multiple `LogWriter`s.
-
-- **Verify DIP**: `AppLogger` must not import the package that contains `ConsoleWriter` or `FileWriter`
-- **Verify composability**: wire a `MultiWriter` with console + file in `main()`
-
-### Exercise 3 — Payment processing
-
-Design a payment system where `CheckoutService` processes payments:
-
-- Accept a `PaymentGateway` interface (`Charge(amount float64, token string) (TransactionID, error)`)
-- Accept a `ReceiptSender` interface (`SendReceipt(email string, txID TransactionID) error`)
-
-Implement:
-- `StripeGateway` and `MockGateway`
-- `EmailReceiptSender` and `ConsoleReceiptSender`
-
-Write `main()` that uses `StripeGateway` + `EmailReceiptSender` in production mode and `MockGateway` + `ConsoleReceiptSender` in test mode (based on an environment variable or flag).
-
-- **Verify DIP**: `CheckoutService` must have zero imports from the `stripe`, `email`, or `console` packages
-- **Verify testability**: write a test that simulates a failed charge and asserts no receipt is sent
-
-### Exercise 4 — Configuration loader
-
-Build a config system where `AppConfig` loads application settings:
-
-- Define a `ConfigSource` interface (`Load() (map[string]string, error)`)
-- Implement `EnvSource` (reads from environment variables), `FileSource` (reads from a JSON file), and `MapSource` (reads from a hardcoded map — for tests)
-
-`AppConfig` should accept multiple `ConfigSource`s and merge them with priority (later sources override earlier ones).
-
-- **Verify DIP**: `AppConfig` doesn't know whether config comes from a file, environment, or hardcoded map
-- **Verify extensibility**: add a `RemoteSource` (simulated — returns hardcoded values) without touching `AppConfig`

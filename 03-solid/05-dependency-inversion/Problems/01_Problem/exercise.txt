@@ -1,0 +1,30 @@
+Exercise — Payment processing system
+
+Build a checkout system that processes payments and sends receipts.
+
+Types:
+
+  TransactionID  string
+
+Interfaces (owned by the checkout package):
+
+  PaymentGateway  { Charge(amount float64, token string) (TransactionID, error) }
+  ReceiptSender   { SendReceipt(email string, txID TransactionID) error }
+
+CheckoutService:
+
+  Depends only on PaymentGateway and ReceiptSender — no concrete types.
+  Method: Checkout(amount float64, token string, email string) error
+    - Charges the payment via PaymentGateway
+    - If charge succeeds, sends a receipt via ReceiptSender
+    - If charge fails, returns the error without sending a receipt
+
+Implementations:
+
+  StripeGateway      — prints "Charging $X via Stripe with token Y", returns a generated TransactionID
+  EmailReceiptSender — prints "Sending email receipt to X for transaction Y"
+
+In main():
+
+  Wire StripeGateway + EmailReceiptSender into CheckoutService.
+  Call Checkout and print the result.
