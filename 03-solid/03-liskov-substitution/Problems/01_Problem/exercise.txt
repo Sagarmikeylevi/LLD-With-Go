@@ -1,0 +1,40 @@
+Exercise 1 — Storage interface with contract tests
+
+Build a key-value storage system and prove LSP with shared contract tests.
+
+Interface:
+
+  Store interface { Put(key string, value string) error | Get(key string) (string, error) }
+
+  Contract:
+    - Put stores the value; a subsequent Get with the same key returns it
+    - Get on a missing key returns an error (not nil, not empty string)
+    - Put with an existing key overwrites the value
+
+Implementations:
+
+  MemoryStore  — backed by map[string]string
+  SliceStore   — backed by a slice of key-value pairs (less efficient, behaviorally identical)
+
+Contract test:
+
+  Write a shared test function:
+    func RunStoreContractTests(t *testing.T, store Store)
+
+  It must test all three contract rules:
+    1. Put then Get returns the saved value
+    2. Get on a missing key returns an error
+    3. Put on an existing key overwrites — Get returns the new value
+
+  Call RunStoreContractTests for both MemoryStore and SliceStore.
+
+Anti-pattern to show:
+
+  Implement CappedStore — a store that silently drops entries once it exceeds a fixed
+  capacity (Put returns nil but does not store). Run the contract test against it and
+  observe it fail. Add a comment explaining which contract rule it breaks and why it
+  is not a valid substitute for Store.
+
+Verify LSP:
+  MemoryStore and SliceStore must both pass the identical contract tests with zero
+  type-specific logic inside RunStoreContractTests.
