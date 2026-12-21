@@ -4,7 +4,6 @@ import "github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parking
 
 type Vehicle struct {
 	Id            string
-	ParkingLot    *ParkingLot
 	VehicleType   types.Size
 	ContactNumber string
 }

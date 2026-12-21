@@ -34,7 +34,6 @@ func (r *ticketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle
 		Id:         "t-" + uuid.NewString(),
 		ParkingLot: parkingLot,
 		Vehicle:    vehicle,
-		Floor:      slot.Floor,
 		Slot:       slot,
 		EntryTime:  entryTime,
 		Status:     types.UnPaid,
