@@ -29,7 +29,7 @@ type SlotRepository interface {
 }
 
 type VehicleRepository interface {
-	Add(parkingLot *entity.ParkingLot, vehicleType types.Size, contactNumber string) *entity.Vehicle
+	Add(vehicleType types.Size, contactNumber string) *entity.Vehicle
 }
 
 type TicketRepository interface {
@@ -81,8 +81,6 @@ func (s *Service) CreateParkingLot(rates map[types.Size]float64, floorConfig map
 		wg.Wait()
 	}
 
-	fmt.Println()
-
 	return pl
 }
 
@@ -114,7 +112,7 @@ func (s *Service) ParkVehicle(parkingLot *entity.ParkingLot, vehicleType types.S
 		return nil, fmt.Errorf("no available slot for size %s or larger", vehicleType)
 	}
 
-	vehicle := s.vehicleRepo.Add(parkingLot, vehicleType, contactNumber)
+	vehicle := s.vehicleRepo.Add(vehicleType, contactNumber)
 
 	ticket := s.ticketRepo.GenerateTicket(parkingLot, vehicle, selectedSlot, time.Now())
 

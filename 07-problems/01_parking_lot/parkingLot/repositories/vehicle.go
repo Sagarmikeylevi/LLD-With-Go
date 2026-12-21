@@ -19,7 +19,7 @@ func NewVehicleRepository() *vehicleRepository {
 	}
 }
 
-func (r *vehicleRepository) Add(parkingLot *entity.ParkingLot, vehicleType types.Size, contactNumber string) *entity.Vehicle {
+func (r *vehicleRepository) Add(vehicleType types.Size, contactNumber string) *entity.Vehicle {
 	vehicle := &entity.Vehicle{
 		Id:            "v-" + uuid.NewString(),
 		VehicleType:   vehicleType,
