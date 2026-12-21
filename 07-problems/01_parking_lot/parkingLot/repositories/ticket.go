@@ -9,18 +9,18 @@ import (
 	"github.com/google/uuid"
 )
 
-type TicketRepository struct {
+type ticketRepository struct {
 	mu      sync.Mutex
 	tickets map[string]*entity.Ticket
 }
 
-func NewTicketRepository() *TicketRepository {
-	return &TicketRepository{
+func NewTicketRepository() *ticketRepository {
+	return &ticketRepository{
 		tickets: make(map[string]*entity.Ticket),
 	}
 }
 
-func (r *TicketRepository) GetTicketById(id string) *entity.Ticket {
+func (r *ticketRepository) GetTicketById(id string) *entity.Ticket {
 	ticket, exists := r.tickets[id]
 	if !exists {
 		return nil
@@ -29,7 +29,7 @@ func (r *TicketRepository) GetTicketById(id string) *entity.Ticket {
 	return ticket
 }
 
-func (r *TicketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle *entity.Vehicle, slot *entity.Slot, entryTime time.Time) *entity.Ticket {
+func (r *ticketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle *entity.Vehicle, slot *entity.Slot, entryTime time.Time) *entity.Ticket {
 	ticket := &entity.Ticket{
 		Id:         "t-" + uuid.NewString(),
 		ParkingLot: parkingLot,
@@ -47,12 +47,12 @@ func (r *TicketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle
 	return r.tickets[ticket.Id]
 }
 
-func (r *TicketRepository) StoreFeeDetails(ticketId string, price float64, exitTime time.Time) *entity.Ticket {
+func (r *ticketRepository) StoreFeeDetails(ticketId string, price float64, exitTime time.Time) *entity.Ticket {
 	r.tickets[ticketId].Price = price
 	r.tickets[ticketId].ExitTime = exitTime
 	return r.tickets[ticketId]
 }
 
-func (r *TicketRepository) Pay(ticketId string) {
+func (r *ticketRepository) Pay(ticketId string) {
 	r.tickets[ticketId].Status = types.Paid
 }

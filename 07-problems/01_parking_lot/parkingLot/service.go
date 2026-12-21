@@ -9,19 +9,45 @@ import (
 	"time"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/entity"
-	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/repositories"
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/types"
 )
 
-type Service struct {
-	parkinglotRepo *repositories.ParkingLotRepository
-	floorRepo      *repositories.Floorepository
-	slotRepo       *repositories.SlotRepository
-	vehicleRepo    *repositories.VehicleRepository
-	ticketRepo     *repositories.TicketRepository
+type ParkingLotRepository interface {
+	Add(rates map[types.Size]float64) *entity.ParkingLot
 }
 
-func NewService(parkinglotRepo *repositories.ParkingLotRepository, floorRepo *repositories.Floorepository, slotRepo *repositories.SlotRepository, vehicleRepo *repositories.VehicleRepository, ticketRepo *repositories.TicketRepository) *Service {
+type FloorRepository interface {
+	Add(parkingLot *entity.ParkingLot, floorNum, capacity int) *entity.Floor
+	GetFloors(parkingLotId string) []*entity.Floor
+}
+
+type SlotRepository interface {
+	Add(floor *entity.Floor, slotType types.Size) *entity.Slot
+	GetAvailableSlotsByType(floorId string, slotType types.Size) []*entity.Slot
+	ClaimSlot(floorId string, slotType types.Size) *entity.Slot
+	MarkSlotAvailable(slotId string)
+}
+
+type VehicleRepository interface {
+	Add(parkingLot *entity.ParkingLot, vehicleType types.Size, contactNumber string) *entity.Vehicle
+}
+
+type TicketRepository interface {
+	GetTicketById(id string) *entity.Ticket
+	GenerateTicket(parkingLot *entity.ParkingLot, vehicle *entity.Vehicle, slot *entity.Slot, entryTime time.Time) *entity.Ticket
+	StoreFeeDetails(ticketId string, price float64, exitTime time.Time) *entity.Ticket
+	Pay(ticketId string)
+}
+
+type Service struct {
+	parkinglotRepo ParkingLotRepository
+	floorRepo      FloorRepository
+	slotRepo       SlotRepository
+	vehicleRepo    VehicleRepository
+	ticketRepo     TicketRepository
+}
+
+func NewService(parkinglotRepo ParkingLotRepository, floorRepo FloorRepository, slotRepo SlotRepository, vehicleRepo VehicleRepository, ticketRepo TicketRepository) *Service {
 	return &Service{
 		parkinglotRepo: parkinglotRepo,
 		floorRepo:      floorRepo,

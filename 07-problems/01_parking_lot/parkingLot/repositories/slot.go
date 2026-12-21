@@ -8,18 +8,18 @@ import (
 	"github.com/google/uuid"
 )
 
-type SlotRepository struct {
+type slotRepository struct {
 	mu    sync.RWMutex
 	slots map[string]*entity.Slot
 }
 
-func NewSlotRepository() *SlotRepository {
-	return &SlotRepository{
+func NewSlotRepository() *slotRepository {
+	return &slotRepository{
 		slots: make(map[string]*entity.Slot),
 	}
 }
 
-func (r *SlotRepository) Add(floor *entity.Floor, slotType types.Size) *entity.Slot {
+func (r *slotRepository) Add(floor *entity.Floor, slotType types.Size) *entity.Slot {
 	slot := &entity.Slot{
 		Id:          "slot-" + uuid.NewString(),
 		Floor:       floor,
@@ -33,7 +33,7 @@ func (r *SlotRepository) Add(floor *entity.Floor, slotType types.Size) *entity.S
 	return r.slots[slot.Id]
 }
 
-func (r *SlotRepository) GetAvailableSlotsByType(floorId string, slotType types.Size) []*entity.Slot {
+func (r *slotRepository) GetAvailableSlotsByType(floorId string, slotType types.Size) []*entity.Slot {
 	res := []*entity.Slot{}
 
 	r.mu.RLock()
@@ -47,7 +47,7 @@ func (r *SlotRepository) GetAvailableSlotsByType(floorId string, slotType types.
 	return res
 }
 
-func (r *SlotRepository) ClaimSlot(floorId string, slotType types.Size) *entity.Slot {
+func (r *slotRepository) ClaimSlot(floorId string, slotType types.Size) *entity.Slot {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for _, slot := range r.slots {
@@ -60,7 +60,7 @@ func (r *SlotRepository) ClaimSlot(floorId string, slotType types.Size) *entity.
 	return nil
 }
 
-func (r *SlotRepository) MarkSlotAvailable(slotId string) {
+func (r *slotRepository) MarkSlotAvailable(slotId string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.slots[slotId].IsAvailable = true

@@ -8,18 +8,18 @@ import (
 	"github.com/google/uuid"
 )
 
-type VehicleRepository struct {
+type vehicleRepository struct {
 	mu       sync.Mutex
 	vehicles map[string]*entity.Vehicle
 }
 
-func NewVehicleRepository() *VehicleRepository {
-	return &VehicleRepository{
+func NewVehicleRepository() *vehicleRepository {
+	return &vehicleRepository{
 		vehicles: make(map[string]*entity.Vehicle),
 	}
 }
 
-func (r *VehicleRepository) Add(parkingLot *entity.ParkingLot, vehicleType types.Size, contactNumber string) *entity.Vehicle {
+func (r *vehicleRepository) Add(parkingLot *entity.ParkingLot, vehicleType types.Size, contactNumber string) *entity.Vehicle {
 	vehicle := &entity.Vehicle{
 		Id:            "v-" + uuid.NewString(),
 		ParkingLot:    parkingLot,

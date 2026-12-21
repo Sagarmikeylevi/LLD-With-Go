@@ -5,17 +5,17 @@ import (
 	"github.com/google/uuid"
 )
 
-type Floorepository struct {
+type floorRepository struct {
 	floors map[string]*entity.Floor
 }
 
-func NewFloorepository() *Floorepository {
-	return &Floorepository{
+func NewFloorepository() *floorRepository {
+	return &floorRepository{
 		floors: make(map[string]*entity.Floor),
 	}
 }
 
-func (r *Floorepository) Add(parkingLot *entity.ParkingLot, floorNum, capacity int) *entity.Floor {
+func (r *floorRepository) Add(parkingLot *entity.ParkingLot, floorNum, capacity int) *entity.Floor {
 	floor := &entity.Floor{
 		Id:         "floor-" + uuid.NewString(),
 		ParkingLot: parkingLot,
@@ -27,7 +27,7 @@ func (r *Floorepository) Add(parkingLot *entity.ParkingLot, floorNum, capacity i
 	return r.floors[floor.Id]
 }
 
-func (r *Floorepository) GetFloors(parkingLotId string) []*entity.Floor {
+func (r *floorRepository) GetFloors(parkingLotId string) []*entity.Floor {
 	res := []*entity.Floor{}
 
 	for _, floor := range r.floors {

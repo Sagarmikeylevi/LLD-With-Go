@@ -8,7 +8,7 @@ import (
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/types"
 )
 
-func makeService() (*Service, *repositories.Floorepository, *repositories.SlotRepository) {
+func makeService() (*Service, FloorRepository, SlotRepository) {
 	floorRepo := repositories.NewFloorepository()
 	slotRepo := repositories.NewSlotRepository()
 	s := NewService(
