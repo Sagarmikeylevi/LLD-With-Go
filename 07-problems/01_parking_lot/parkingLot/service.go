@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"sync"
 	"time"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/entity"
@@ -13,14 +14,14 @@ import (
 )
 
 type Service struct {
-	parkinglotRepo repositories.ParkingLotRepository
-	floorRepo      repositories.Floorepository
-	slotRepo       repositories.SlotRepository
-	vehicleRepo    repositories.VehicleRepository
-	ticketRepo     repositories.TicketRepository
+	parkinglotRepo *repositories.ParkingLotRepository
+	floorRepo      *repositories.Floorepository
+	slotRepo       *repositories.SlotRepository
+	vehicleRepo    *repositories.VehicleRepository
+	ticketRepo     *repositories.TicketRepository
 }
 
-func NewService(parkinglotRepo repositories.ParkingLotRepository, floorRepo repositories.Floorepository, slotRepo repositories.SlotRepository, vehicleRepo repositories.VehicleRepository, ticketRepo repositories.TicketRepository) *Service {
+func NewService(parkinglotRepo *repositories.ParkingLotRepository, floorRepo *repositories.Floorepository, slotRepo *repositories.SlotRepository, vehicleRepo *repositories.VehicleRepository, ticketRepo *repositories.TicketRepository) *Service {
 	return &Service{
 		parkinglotRepo: parkinglotRepo,
 		floorRepo:      floorRepo,
@@ -32,6 +33,7 @@ func NewService(parkinglotRepo repositories.ParkingLotRepository, floorRepo repo
 
 func (s *Service) CreateParkingLot(rates map[types.Size]float64, floorConfig map[int]map[types.Size]int) *entity.ParkingLot {
 	pl := s.parkinglotRepo.Add(rates)
+	var wg sync.WaitGroup
 
 	for floorNum, slots := range floorConfig {
 		capacity := 0
@@ -43,10 +45,17 @@ func (s *Service) CreateParkingLot(rates map[types.Size]float64, floorConfig map
 
 		for slotType, count := range slots {
 			for i := 0; i < count; i++ {
-				s.slotRepo.Add(floor, slotType)
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					s.slotRepo.Add(floor, slotType)
+				}()
 			}
 		}
+		wg.Wait()
 	}
+
+	fmt.Println()
 
 	return pl
 }
@@ -65,13 +74,11 @@ func (s *Service) ParkVehicle(parkingLot *entity.ParkingLot, vehicleType types.S
 	var selectedSlot *entity.Slot
 	for size := vehicleType; size < types.SizeCount; size++ {
 		for _, floor := range floors {
-			slots := s.slotRepo.GetAvailableSlotsByType(floor.Id, size)
-			if len(slots) > 0 {
-				selectedSlot = slots[0]
+			selectedSlot = s.slotRepo.ClaimSlot(floor.Id, size)
+			if selectedSlot != nil {
 				break
 			}
 		}
-
 		if selectedSlot != nil {
 			break
 		}
@@ -80,8 +87,6 @@ func (s *Service) ParkVehicle(parkingLot *entity.ParkingLot, vehicleType types.S
 	if selectedSlot == nil {
 		return nil, fmt.Errorf("no available slot for size %s or larger", vehicleType)
 	}
-
-	s.slotRepo.MarkSlotOccupied(selectedSlot.Id)
 
 	vehicle := s.vehicleRepo.Add(parkingLot, vehicleType, contactNumber)
 
