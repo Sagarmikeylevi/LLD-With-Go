@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"sync"
 	"time"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/entity"
@@ -9,6 +10,7 @@ import (
 )
 
 type TicketRepository struct {
+	mu      sync.Mutex
 	tickets map[string]*entity.Ticket
 }
 
@@ -38,7 +40,10 @@ func (r *TicketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle
 		Status:     types.UnPaid,
 	}
 
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.tickets[ticket.Id] = ticket
+
 	return r.tickets[ticket.Id]
 }
 

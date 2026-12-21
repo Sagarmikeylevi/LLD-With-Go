@@ -1,6 +1,7 @@
 package parkinglot
 
 import (
+	"sync"
 	"testing"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/01_parking_lot/parkingLot/repositories"
@@ -18,6 +19,32 @@ func makeService() (*Service, *repositories.Floorepository, *repositories.SlotRe
 		repositories.NewTicketRepository(),
 	)
 	return s, floorRepo, slotRepo
+}
+
+func TestParkVehicle_Concurrent(t *testing.T) {
+	s, _, _ := makeService()
+
+	rates := map[types.Size]float64{
+		types.SizeSmall: 10.0,
+	}
+	floorConfig := map[int]map[types.Size]int{
+		1: {types.SizeSmall: 10},
+	}
+
+	pl := s.CreateParkingLot(rates, floorConfig)
+
+	const goroutines = 10
+	var wg sync.WaitGroup
+
+	for i := 0; i < goroutines; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s.ParkVehicle(pl, types.SizeSmall, "1234567890")
+		}()
+	}
+
+	wg.Wait()
 }
 
 func TestCreateParkingLot(t *testing.T) {
