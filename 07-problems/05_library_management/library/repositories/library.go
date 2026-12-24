@@ -16,3 +16,8 @@ func (r *libraryRepository) Add(library *entity.Library) *entity.Library {
 	r.libraries[library.ID] = library
 	return r.libraries[library.ID]
 }
+
+func (r *libraryRepository) GetByID(id string) (*entity.Library, bool) {
+	library, exists := r.libraries[id]
+	return library, exists
+}
