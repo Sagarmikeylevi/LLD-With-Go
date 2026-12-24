@@ -6,6 +6,6 @@ type Member struct {
 	ID               string
 	LibraryID        string
 	Name             string
-	MembershipPlanID string
+	MembershipID string
 	JoinedAt         time.Time
 }

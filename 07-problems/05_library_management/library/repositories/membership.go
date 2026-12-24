@@ -1,0 +1,18 @@
+package repositories
+
+import "github.com/Sagarmikeylevi/LLD-With-Go/07-problems/05_library_management/library/entity"
+
+type membershipRepository struct {
+	memberships map[string]*entity.Membership
+}
+
+func NewMembershipRepository() *membershipRepository {
+	return &membershipRepository{
+		memberships: make(map[string]*entity.Membership),
+	}
+}
+
+func (r *membershipRepository) Add(membership *entity.Membership) *entity.Membership {
+	r.memberships[membership.ID] = membership
+	return r.memberships[membership.ID]
+}

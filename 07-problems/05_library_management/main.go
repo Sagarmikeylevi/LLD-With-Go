@@ -5,13 +5,20 @@ import (
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/05_library_management/library"
 	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/05_library_management/library/repositories"
+	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/05_library_management/library/types"
 )
 
 func main() {
 	s := library.NewService(
 		repositories.NewLibraryRepository(),
 		repositories.NewBookRepository(),
+		repositories.NewPlanRepository(),
+		repositories.NewMembershipRepository(),
+		repositories.NewMemberRepository(),
 	)
+
+	// Seed Plans
+	s.SeedPlans()
 
 	// 1. Create Library
 	l, err := s.CreateLibrary(10)
@@ -45,5 +52,14 @@ func main() {
 
 		fmt.Println(b)
 	}
+
+	// Add Member
+	member, err := s.AddMember(l.ID, "sagar das", types.PlanPro)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Println(member)
 
 }

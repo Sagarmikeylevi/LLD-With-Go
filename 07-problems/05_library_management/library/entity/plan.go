@@ -1,16 +1,10 @@
 package entity
 
-import (
-	"time"
+import "github.com/Sagarmikeylevi/LLD-With-Go/07-problems/05_library_management/library/types"
 
-	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/05_library_management/library/types"
-)
-
-type MembershipPlan struct {
-	ID            string
-	PlanTypeID    string
-	StartedAt     time.Time
-	NextPaymentAt time.Time
-	CancelledAt   *time.Time
-	Status        types.PlanStatus
+type Plan struct {
+	ID          string
+	Name        types.PlanName
+	BorrowLimit int
+	Price       float64
 }
