@@ -81,14 +81,12 @@ func (s *Service) SeedPlans() {
 	}
 
 	for _, p := range plans {
-		plan := &entity.Plan{
+		s.planRepo.Add(&entity.Plan{
 			ID:          "p-" + uuid.NewString(),
 			Name:        p.name,
 			BorrowLimit: p.borrowLimit,
 			Price:       p.price,
-		}
-
-		s.planRepo.Add(plan)
+		})
 	}
 }
 
@@ -97,14 +95,10 @@ func (s *Service) CreateLibrary(fineRatePerDay float64) (*entity.Library, error)
 		return nil, errors.New("fine rate per day must be greater than zero")
 	}
 
-	library := &entity.Library{
+	return s.libraryRepo.Add(&entity.Library{
 		ID:             "l-" + uuid.NewString(),
 		FineRatePerDay: fineRatePerDay,
-	}
-
-	l := s.libraryRepo.Add(library)
-
-	return l, nil
+	}), nil
 }
 
 func (s *Service) AddBook(libraryID, title, author string, stock int) (*entity.Book, error) {
@@ -121,17 +115,14 @@ func (s *Service) AddBook(libraryID, title, author string, stock int) (*entity.B
 		return nil, errors.New("library not found")
 	}
 
-	book := &entity.Book{
+	return s.bookRepo.Add(&entity.Book{
 		ID:            "b-" + uuid.NewString(),
 		LibraryID:     library.ID,
 		Title:         title,
 		Author:        author,
 		Stock:         stock,
 		BorrowedCount: 0,
-	}
-
-	return s.bookRepo.Add(book), nil
-
+	}), nil
 }
 
 func (s *Service) AddMember(libraryID, name string, planName types.PlanName) (*entity.Member, error) {
@@ -149,26 +140,22 @@ func (s *Service) AddMember(libraryID, name string, planName types.PlanName) (*e
 		return nil, errors.New("plan not found")
 	}
 
-	membership := &entity.Membership{
+	membership := s.membershipRepo.Add(&entity.Membership{
 		ID:            "mp-" + uuid.NewString(),
 		PlanID:        plan.ID,
 		StartedAt:     time.Now(),
 		NextPaymentAt: time.Now().AddDate(0, 1, 0),
 		CancelledAt:   nil,
 		Status:        types.StatusActive,
-	}
+	})
 
-	membership = s.membershipRepo.Add(membership)
-
-	member := &entity.Member{
+	member := s.memberRepo.Add(&entity.Member{
 		ID:           "m-" + uuid.NewString(),
 		LibraryID:    library.ID,
 		Name:         name,
 		MembershipID: membership.ID,
 		JoinedAt:     membership.StartedAt,
-	}
-
-	member = s.memberRepo.Add(member)
+	})
 
 	s.paymentRepo.Add(&entity.Payment{
 		ID:       "pay-" + uuid.NewString(),
