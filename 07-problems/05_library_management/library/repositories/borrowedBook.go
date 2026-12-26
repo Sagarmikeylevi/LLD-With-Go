@@ -26,3 +26,12 @@ func (r *borrowedBookRepository) Add(borrowedBook *entity.BorrowedBook) *entity.
 	r.borrowedBooks[borrowedBook.ID] = borrowedBook
 	return r.borrowedBooks[borrowedBook.ID]
 }
+
+func (r *borrowedBookRepository) HasActiveBorrow(memberID, bookID string) bool {
+	for _, borrowedBook := range r.borrowedBooks {
+		if borrowedBook.MemberID == memberID && borrowedBook.BookID == bookID && borrowedBook.ActualReturnAt == nil {
+			return true
+		}
+	}
+	return false
+}

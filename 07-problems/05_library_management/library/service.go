@@ -19,7 +19,7 @@ type BookRepository interface {
 	Add(book *entity.Book) *entity.Book
 	GetByTitleAndAuthor(libraryID, title, author string) (*entity.Book, bool)
 	GetByID(id string) (*entity.Book, bool)
-	BorrowBook(bookID string)
+	IncrementBorrowCount(bookID string)
 }
 
 type PlanRepository interface {
@@ -44,6 +44,7 @@ type PaymentRepository interface {
 
 type BorrowedBookRepository interface {
 	GetActiveBorrowCount(memberID string) int
+	HasActiveBorrow(memberID, bookID string) bool
 	Add(borrowedBook *entity.BorrowedBook) *entity.BorrowedBook
 }
 
@@ -220,9 +221,17 @@ func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.Borrow
 		return nil, errors.New("borrow limit reached")
 	}
 
+	if s.borrowedBookRepo.HasActiveBorrow(member.ID, bookID) {
+		return nil, errors.New("book already borrowed by this member")
+	}
+
 	book, exists := s.bookRepo.GetByID(bookID)
 	if !exists {
 		return nil, errors.New("book not found")
+	}
+
+	if book.LibraryID != libraryID {
+		return nil, errors.New("book does not belong to this library")
 	}
 
 	if book.Stock == book.BorrowedCount {
@@ -238,7 +247,7 @@ func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.Borrow
 		ActualReturnAt:   nil,
 	})
 
-	s.bookRepo.BorrowBook(book.ID)
+	s.bookRepo.IncrementBorrowCount(book.ID)
 
 	return borrowedBook, nil
 }
