@@ -15,12 +15,14 @@ func main() {
 		repositories.NewPlanRepository(),
 		repositories.NewMembershipRepository(),
 		repositories.NewMemberRepository(),
+		repositories.NewPaymentRepository(),
+		repositories.NewBorrowedBookRepository(),
 	)
 
 	// Seed Plans
 	s.SeedPlans()
 
-	// 1. Create Library
+	// Create Library
 	l, err := s.CreateLibrary(10)
 	if err != nil {
 		fmt.Println(err)
@@ -29,13 +31,12 @@ func main() {
 
 	fmt.Println(l)
 
-	// 2. Add Books
-	type book struct {
+	// Add Books
+	books := []struct {
 		title  string
 		author string
 		stock  int
-	}
-	books := []book{
+	}{
 		{title: "The Great Gatsby", author: "F. Scott Fitzgerald", stock: 5},
 		{title: "To Kill a Mockingbird", author: "Harper Lee", stock: 3},
 		{title: "1984", author: "George Orwell", stock: 7},
@@ -61,5 +62,38 @@ func main() {
 	}
 
 	fmt.Println(member)
+
+	// Search Book by title and author
+	book, err := s.SearchBookByTitleAndAuthor(l.ID, "To Kill a Mockingbird", "Harper Lee")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Println(book)
+
+	// Borrow Book
+	borrowedBook, err := s.BorrowBook(l.ID, member.ID, book.ID)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Println("Borrowed:", borrowedBook)
+
+	// Borrow another book
+	book2, err := s.SearchBookByTitleAndAuthor(l.ID, "1984", "George Orwell")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	borrowedBook2, err := s.BorrowBook(l.ID, member.ID, book2.ID)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Println("Borrowed:", borrowedBook2)
 
 }

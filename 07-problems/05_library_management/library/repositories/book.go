@@ -16,3 +16,22 @@ func (r *bookRepository) Add(book *entity.Book) *entity.Book {
 	r.books[book.ID] = book
 	return r.books[book.ID]
 }
+
+func (r *bookRepository) GetByTitleAndAuthor(libraryID, title, author string) (*entity.Book, bool) {
+	for _, book := range r.books {
+		if book.LibraryID == libraryID && book.Title == title && book.Author == author {
+			return book, true
+		}
+	}
+
+	return nil, false
+}
+
+func (r *bookRepository) GetByID(id string) (*entity.Book, bool) {
+	book, exists := r.books[id]
+	return book, exists
+}
+
+func (r *bookRepository) BorrowBook(bookID string) {
+	r.books[bookID].BorrowedCount++
+}

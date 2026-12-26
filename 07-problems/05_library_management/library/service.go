@@ -17,36 +17,55 @@ type LibraryRepository interface {
 
 type BookRepository interface {
 	Add(book *entity.Book) *entity.Book
+	GetByTitleAndAuthor(libraryID, title, author string) (*entity.Book, bool)
+	GetByID(id string) (*entity.Book, bool)
+	BorrowBook(bookID string)
 }
 
 type PlanRepository interface {
 	Add(planType *entity.Plan) *entity.Plan
 	GetPlanByName(name types.PlanName) (*entity.Plan, bool)
+	GetByID(id string) (*entity.Plan, bool)
 }
 
 type MembershipRepository interface {
 	Add(membership *entity.Membership) *entity.Membership
+	GetByID(id string) (*entity.Membership, bool)
 }
 
 type MemberRepository interface {
 	Add(member *entity.Member) *entity.Member
+	GetByID(id string) (*entity.Member, bool)
+}
+
+type PaymentRepository interface {
+	Add(payment *entity.Payment) *entity.Payment
+}
+
+type BorrowedBookRepository interface {
+	GetActiveBorrowCount(memberID string) int
+	Add(borrowedBook *entity.BorrowedBook) *entity.BorrowedBook
 }
 
 type Service struct {
-	libraryRepo        LibraryRepository
-	bookRepo           BookRepository
-	planRepo           PlanRepository
-	membershipRepo MembershipRepository
-	memberRepo         MemberRepository
+	libraryRepo      LibraryRepository
+	bookRepo         BookRepository
+	planRepo         PlanRepository
+	membershipRepo   MembershipRepository
+	memberRepo       MemberRepository
+	paymentRepo      PaymentRepository
+	borrowedBookRepo BorrowedBookRepository
 }
 
-func NewService(libraryRepo LibraryRepository, bookRepo BookRepository, planRepo PlanRepository, membershipRepo MembershipRepository, memberRepo MemberRepository) *Service {
+func NewService(libraryRepo LibraryRepository, bookRepo BookRepository, planRepo PlanRepository, membershipRepo MembershipRepository, memberRepo MemberRepository, paymentRepo PaymentRepository, borrowedBookRepo BorrowedBookRepository) *Service {
 	return &Service{
-		libraryRepo:        libraryRepo,
-		bookRepo:           bookRepo,
-		planRepo:           planRepo,
-		membershipRepo: membershipRepo,
-		memberRepo:         memberRepo,
+		libraryRepo:      libraryRepo,
+		bookRepo:         bookRepo,
+		planRepo:         planRepo,
+		membershipRepo:   membershipRepo,
+		memberRepo:       memberRepo,
+		paymentRepo:      paymentRepo,
+		borrowedBookRepo: borrowedBookRepo,
 	}
 }
 
@@ -142,13 +161,97 @@ func (s *Service) AddMember(libraryID, name string, planName types.PlanName) (*e
 	membership = s.membershipRepo.Add(membership)
 
 	member := &entity.Member{
-		ID:               "m-" + uuid.NewString(),
-		LibraryID:        library.ID,
-		Name:             name,
+		ID:           "m-" + uuid.NewString(),
+		LibraryID:    library.ID,
+		Name:         name,
 		MembershipID: membership.ID,
-		JoinedAt:         membership.StartedAt,
+		JoinedAt:     membership.StartedAt,
 	}
 
-	return s.memberRepo.Add(member), nil
+	member = s.memberRepo.Add(member)
 
+	s.paymentRepo.Add(&entity.Payment{
+		ID:       "pay-" + uuid.NewString(),
+		MemberID: member.ID,
+		PaidAt:   time.Now(),
+		Amount:   plan.Price,
+		Type:     types.PaymentMembership,
+	})
+
+	return member, nil
+}
+
+func (s *Service) SearchBookByTitleAndAuthor(libraryID, title, author string) (*entity.Book, error) {
+	if len(strings.TrimSpace(title)) == 0 || len(strings.TrimSpace(author)) == 0 {
+		return nil, errors.New("title and author must not be empty")
+	}
+
+	library, exists := s.libraryRepo.GetByID(libraryID)
+	if !exists {
+		return nil, errors.New("library not found")
+	}
+
+	book, exists := s.bookRepo.GetByTitleAndAuthor(library.ID, title, author)
+	if !exists {
+		return nil, errors.New("book not found")
+	}
+
+	return book, nil
+}
+
+func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.BorrowedBook, error) {
+	_, exists := s.libraryRepo.GetByID(libraryID)
+	if !exists {
+		return nil, errors.New("library not found")
+	}
+
+	member, exists := s.memberRepo.GetByID(memberID)
+	if !exists {
+		return nil, errors.New("member not found")
+	}
+
+	if member.LibraryID != libraryID {
+		return nil, errors.New("member does not belong to this library")
+	}
+
+	membership, exists := s.membershipRepo.GetByID(member.MembershipID)
+	if !exists {
+		return nil, errors.New("membership not found")
+	}
+
+	if membership.Status == types.StatusCanceled {
+		return nil, errors.New("membership is not active")
+	}
+
+	plan, exists := s.planRepo.GetByID(membership.PlanID)
+	if !exists {
+		return nil, errors.New("plan not found")
+	}
+
+	borrowCount := s.borrowedBookRepo.GetActiveBorrowCount(member.ID)
+	if borrowCount >= plan.BorrowLimit {
+		return nil, errors.New("borrow limit reached")
+	}
+
+	book, exists := s.bookRepo.GetByID(bookID)
+	if !exists {
+		return nil, errors.New("book not found")
+	}
+
+	if book.Stock == book.BorrowedCount {
+		return nil, errors.New("no copies available")
+	}
+
+	borrowedBook := s.borrowedBookRepo.Add(&entity.BorrowedBook{
+		ID:               "bb-" + uuid.NewString(),
+		BookID:           book.ID,
+		MemberID:         member.ID,
+		BorrowedAt:       time.Now(),
+		ExpectedReturnAt: time.Now().AddDate(0, 0, 14),
+		ActualReturnAt:   nil,
+	})
+
+	s.bookRepo.BorrowBook(book.ID)
+
+	return borrowedBook, nil
 }

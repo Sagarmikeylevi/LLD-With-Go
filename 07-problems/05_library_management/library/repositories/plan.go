@@ -29,3 +29,8 @@ func (r *planRepository) GetPlanByName(name types.PlanName) (*entity.Plan, bool)
 
 	return nil, false
 }
+
+func (r *planRepository) GetByID(id string) (*entity.Plan, bool) {
+	plan, exists := r.plans[id]
+	return plan, exists
+}

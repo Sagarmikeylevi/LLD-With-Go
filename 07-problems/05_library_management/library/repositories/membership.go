@@ -16,3 +16,8 @@ func (r *membershipRepository) Add(membership *entity.Membership) *entity.Member
 	r.memberships[membership.ID] = membership
 	return r.memberships[membership.ID]
 }
+
+func (r *membershipRepository) GetByID(id string) (*entity.Membership, bool) {
+	membership, exists := r.memberships[id]
+	return membership, exists
+}
