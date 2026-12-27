@@ -20,6 +20,7 @@ type BookRepository interface {
 	GetByTitleAndAuthor(libraryID, title, author string) (*entity.Book, bool)
 	GetByID(id string) (*entity.Book, bool)
 	IncrementBorrowCount(bookID string)
+	DecrementBorrowCount(bookID string)
 }
 
 type PlanRepository interface {
@@ -44,8 +45,9 @@ type PaymentRepository interface {
 
 type BorrowedBookRepository interface {
 	GetActiveBorrowCount(memberID string) int
-	HasActiveBorrow(memberID, bookID string) bool
+	GetActiveBorrow(memberID, bookID string) (*entity.BorrowedBook, bool)
 	Add(borrowedBook *entity.BorrowedBook) *entity.BorrowedBook
+	SetActualReturnAt(borrowedBookID string, returnTime time.Time)
 }
 
 type Service struct {
@@ -221,7 +223,7 @@ func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.Borrow
 		return nil, errors.New("borrow limit reached")
 	}
 
-	if s.borrowedBookRepo.HasActiveBorrow(member.ID, bookID) {
+	if _, alreadyBorrowed := s.borrowedBookRepo.GetActiveBorrow(member.ID, bookID); alreadyBorrowed {
 		return nil, errors.New("book already borrowed by this member")
 	}
 
@@ -250,4 +252,57 @@ func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.Borrow
 	s.bookRepo.IncrementBorrowCount(book.ID)
 
 	return borrowedBook, nil
+}
+
+func (s *Service) ReturnBook(libraryID, memberID, bookID string) (float64, error) {
+	library, exists := s.libraryRepo.GetByID(libraryID)
+	if !exists {
+		return 0, errors.New("library not found")
+	}
+
+	member, exists := s.memberRepo.GetByID(memberID)
+	if !exists {
+		return 0, errors.New("member not found")
+	}
+
+	if member.LibraryID != libraryID {
+		return 0, errors.New("member does not belong to this library")
+	}
+
+	book, exists := s.bookRepo.GetByID(bookID)
+	if !exists {
+		return 0, errors.New("book not found")
+	}
+
+	if book.LibraryID != libraryID {
+		return 0, errors.New("book does not belong to this library")
+	}
+
+	borrowedBook, exists := s.borrowedBookRepo.GetActiveBorrow(member.ID, book.ID)
+	if !exists {
+		return 0, errors.New("member has not borrowed this book")
+	}
+
+	now := time.Now()
+	s.borrowedBookRepo.SetActualReturnAt(borrowedBook.ID, now)
+	s.bookRepo.DecrementBorrowCount(bookID)
+
+	var fine float64
+	if now.After(borrowedBook.ExpectedReturnAt) {
+		daysLate := int(now.Sub(borrowedBook.ExpectedReturnAt).Hours() / 24)
+		if daysLate < 1 {
+			daysLate = 1
+		}
+		fine = float64(daysLate) * library.FineRatePerDay
+
+		s.paymentRepo.Add(&entity.Payment{
+			ID:       "pay-" + uuid.NewString(),
+			MemberID: memberID,
+			PaidAt:   now,
+			Amount:   fine,
+			Type:     types.PaymentFine,
+		})
+	}
+
+	return fine, nil
 }

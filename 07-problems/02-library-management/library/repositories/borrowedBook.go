@@ -1,6 +1,10 @@
 package repositories
 
-import "github.com/Sagarmikeylevi/LLD-With-Go/07-problems/02-library-management/library/entity"
+import (
+	"time"
+
+	"github.com/Sagarmikeylevi/LLD-With-Go/07-problems/02-library-management/library/entity"
+)
 
 type borrowedBookRepository struct {
 	borrowedBooks map[string]*entity.BorrowedBook
@@ -27,11 +31,15 @@ func (r *borrowedBookRepository) Add(borrowedBook *entity.BorrowedBook) *entity.
 	return r.borrowedBooks[borrowedBook.ID]
 }
 
-func (r *borrowedBookRepository) HasActiveBorrow(memberID, bookID string) bool {
+func (r *borrowedBookRepository) GetActiveBorrow(memberID, bookID string) (*entity.BorrowedBook, bool) {
 	for _, borrowedBook := range r.borrowedBooks {
 		if borrowedBook.MemberID == memberID && borrowedBook.BookID == bookID && borrowedBook.ActualReturnAt == nil {
-			return true
+			return borrowedBook, true
 		}
 	}
-	return false
+	return nil, false
+}
+
+func (r *borrowedBookRepository) SetActualReturnAt(borrowedBookID string, returnTime time.Time) {
+	r.borrowedBooks[borrowedBookID].ActualReturnAt = &returnTime
 }

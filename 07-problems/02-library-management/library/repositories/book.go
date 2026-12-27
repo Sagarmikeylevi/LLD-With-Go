@@ -35,3 +35,7 @@ func (r *bookRepository) GetByID(id string) (*entity.Book, bool) {
 func (r *bookRepository) IncrementBorrowCount(bookID string) {
 	r.books[bookID].BorrowedCount++
 }
+
+func (r *bookRepository) DecrementBorrowCount(bookID string) {
+	r.books[bookID].BorrowedCount--
+}
