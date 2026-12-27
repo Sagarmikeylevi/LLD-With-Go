@@ -137,4 +137,58 @@ func main() {
 	}
 	fmt.Printf("Returned: %s | Days Late: 5 | Fine: $%.2f\n", book3.Title, fine3)
 
+	// 8. Cancel Membership
+	fmt.Println("\n--- Cancel Membership ---")
+
+	// Try cancelling with active borrows (should fail)
+	borrowedBook4, err := s.BorrowBook(l.ID, member.ID, book.ID)
+	if err != nil {
+		fmt.Println("ERROR:", err)
+		return
+	}
+	fmt.Printf("Borrowed: %s (Due: %s)\n", book.Title, borrowedBook4.ExpectedReturnAt.Format("2006-01-02"))
+
+	err = s.CancelMembership(member.ID)
+	if err != nil {
+		fmt.Printf("Expected error: %s\n", err)
+	}
+
+	// Return the book, then cancel
+	_, err = s.ReturnBook(l.ID, member.ID, book.ID)
+	if err != nil {
+		fmt.Println("ERROR:", err)
+		return
+	}
+	fmt.Printf("Returned: %s\n", book.Title)
+
+	err = s.CancelMembership(member.ID)
+	if err != nil {
+		fmt.Println("ERROR:", err)
+		return
+	}
+	fmt.Println("Membership cancelled successfully")
+
+	// Try borrowing after cancellation (should fail)
+	_, err = s.BorrowBook(l.ID, member.ID, book.ID)
+	if err != nil {
+		fmt.Printf("Expected error: %s\n", err)
+	}
+
+	// 9. Renew Membership
+	fmt.Println("\n--- Renew Membership ---")
+	err = s.RenewMembership(member.ID)
+	if err != nil {
+		fmt.Println("ERROR:", err)
+		return
+	}
+	fmt.Println("Membership renewed successfully")
+
+	// Borrow after renewal (should work)
+	borrowedBook5, err := s.BorrowBook(l.ID, member.ID, book.ID)
+	if err != nil {
+		fmt.Println("ERROR:", err)
+		return
+	}
+	fmt.Printf("Borrowed after renewal: %s (Due: %s)\n", book.Title, borrowedBook5.ExpectedReturnAt.Format("2006-01-02"))
+
 }

@@ -32,6 +32,8 @@ type PlanRepository interface {
 type MembershipRepository interface {
 	Add(membership *entity.Membership) *entity.Membership
 	GetByID(id string) (*entity.Membership, bool)
+	Cancel(id string, cancelledAt time.Time)
+	Renew(id string, nextPaymentAt time.Time)
 }
 
 type MemberRepository interface {
@@ -305,4 +307,62 @@ func (s *Service) ReturnBook(libraryID, memberID, bookID string) (float64, error
 	}
 
 	return fine, nil
+}
+
+func (s *Service) CancelMembership(memberID string) error {
+	member, exists := s.memberRepo.GetByID(memberID)
+	if !exists {
+		return errors.New("member not found")
+	}
+
+	membership, exists := s.membershipRepo.GetByID(member.MembershipID)
+	if !exists {
+		return errors.New("membership not found")
+	}
+
+	if membership.Status == types.StatusCanceled {
+		return errors.New("membership is already cancelled")
+	}
+
+	activeBorrows := s.borrowedBookRepo.GetActiveBorrowCount(member.ID)
+	if activeBorrows > 0 {
+		return errors.New("cannot cancel membership with active borrows")
+	}
+
+	s.membershipRepo.Cancel(membership.ID, time.Now())
+
+	return nil
+}
+
+func (s *Service) RenewMembership(memberID string) error {
+	member, exists := s.memberRepo.GetByID(memberID)
+	if !exists {
+		return errors.New("member not found")
+	}
+
+	membership, exists := s.membershipRepo.GetByID(member.MembershipID)
+	if !exists {
+		return errors.New("membership not found")
+	}
+
+	if membership.Status == types.StatusActive {
+		return errors.New("membership is already active")
+	}
+
+	plan, exists := s.planRepo.GetByID(membership.PlanID)
+	if !exists {
+		return errors.New("plan not found")
+	}
+
+	s.membershipRepo.Renew(membership.ID, time.Now().AddDate(0, 1, 0))
+
+	s.paymentRepo.Add(&entity.Payment{
+		ID:       "pay-" + uuid.NewString(),
+		MemberID: member.ID,
+		PaidAt:   time.Now(),
+		Amount:   plan.Price,
+		Type:     types.PaymentMembership,
+	})
+
+	return nil
 }
