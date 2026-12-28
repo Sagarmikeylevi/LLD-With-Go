@@ -1,0 +1,34 @@
+package repositories
+
+import (
+	"sync"
+
+	"github.com/Sagarmikeylevi/LLD-With-Go/06-problems/01-parking-lot/parkingLot/entity"
+	"github.com/Sagarmikeylevi/LLD-With-Go/06-problems/01-parking-lot/parkingLot/types"
+	"github.com/google/uuid"
+)
+
+type vehicleRepository struct {
+	mu       sync.Mutex
+	vehicles map[string]*entity.Vehicle
+}
+
+func NewVehicleRepository() *vehicleRepository {
+	return &vehicleRepository{
+		vehicles: make(map[string]*entity.Vehicle),
+	}
+}
+
+func (r *vehicleRepository) Add(vehicleType types.Size, contactNumber string) *entity.Vehicle {
+	vehicle := &entity.Vehicle{
+		Id:            "v-" + uuid.NewString(),
+		VehicleType:   vehicleType,
+		ContactNumber: contactNumber,
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.vehicles[vehicle.Id] = vehicle
+
+	return r.vehicles[vehicle.Id]
+}
