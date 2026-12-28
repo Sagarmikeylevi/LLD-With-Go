@@ -1,0 +1,30 @@
+Exercise 3 — Thread-safe event bus
+
+Build a pub/sub event bus where subscribers and publishers run
+concurrently.
+
+Struct:
+
+  EventBus { subs map[string][]func(string) (unexported) | mu sync.RWMutex }
+
+Constructor:
+
+  NewEventBus() *EventBus — initialises the map
+
+Methods:
+
+  - Subscribe(event string, fn func(string)) — write lock; appends fn
+    to subs[event]
+  - Publish(event string, payload string) error — read lock to copy the
+    handler slice, then release the lock before calling the handlers
+    (calling handlers under a lock causes deadlock if a handler calls
+    Subscribe)
+
+Main:
+
+  - Subscribe 3 handlers to "order.created" — each prints
+    "handler <n>: received <payload>"
+  - Subscribe 2 handlers to "order.shipped"
+  - Launch 5 goroutines publishing to "order.created" and 3 goroutines
+    publishing to "order.shipped" concurrently with a WaitGroup
+  - Run with go run -race to confirm no data races

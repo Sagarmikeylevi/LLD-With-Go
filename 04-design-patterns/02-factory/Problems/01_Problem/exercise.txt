@@ -1,0 +1,23 @@
+Exercise 1 — Vehicle factory
+
+Build a vehicle creation system using the Simple Factory.
+
+Interface:
+
+  Vehicle { Drive() string | FuelType() string }
+
+Implementations:
+
+  - Car — Drive returns "Driving a car", FuelType returns "petrol"
+  - Truck — Drive returns "Driving a truck", FuelType returns "diesel"
+  - Bicycle — Drive returns "Riding a bicycle", FuelType returns "none"
+
+Factory:
+
+  NewVehicle(vehicleType string) (Vehicle, error) — returns an error for
+  unknown types
+
+Tests:
+
+  - Each type returns the correct Drive and FuelType values
+  - An unknown type returns a non-nil error and a nil vehicle

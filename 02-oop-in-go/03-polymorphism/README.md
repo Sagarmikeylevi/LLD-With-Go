@@ -264,26 +264,3 @@ Use polymorphism when types have **different logic**, not just different data.
 | Polymorphic collections | `[]Interface` — one loop handles all types |
 | Polymorphic fields | Struct behavior changes based on injected interface |
 | When NOT to use | Data-only variation, trivial 2-case logic |
-
-## Exercises
-
-**Exercise 1 — Vehicle pricing without conditionals:**
-
-Build a parking pricing system where polymorphism eliminates all type switches in the pricing logic:
-
-- Define a `Vehicle` interface: `Type() string`, `BaseRate() float64`, `MinSpotSize() SpotSize` (define `SpotSize` as an `int` type with constants `Small`, `Medium`, `Large`)
-- Implement three vehicle types: `Car`, `Bike`, `Truck` — each with different rates and spot requirements
-- Define a `PricingStrategy` interface: `Calculate(baseRate float64, duration time.Duration) float64`
-- Implement two strategies: `HourlyPricing` and `FlatPricing`
-- Write a `CalculateFee(v Vehicle, d time.Duration, s PricingStrategy) float64` function — no `if/else` on vehicle type anywhere
-- Write a test that proves adding a new vehicle type requires zero changes to `CalculateFee` or any strategy
-
-**Exercise 2 — Payment processor:**
-
-Design a payment system using polymorphism:
-
-- Define a `PaymentMethod` interface: `Pay(amount float64) error`, `Name() string`
-- Implement `CreditCard`, `UPI`, and `Wallet` — each with its own validation rules (e.g., wallet checks sufficient balance, credit card validates card number length)
-- Create a `Checkout` struct that accepts a `PaymentMethod` and has a method `Process(amount float64) error`
-- `Checkout` should work identically regardless of which payment method is injected
-- Write table-driven tests for each payment method's validation, and one test proving `Checkout` is polymorphic (same code path, different payment types)

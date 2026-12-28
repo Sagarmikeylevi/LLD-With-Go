@@ -1,0 +1,28 @@
+Exercise 1 — Build a Library system with visibility enforcement
+
+Build a Library system that enforces access control through Go's visibility rules.
+
+Structs:
+
+  Book    { id, title, author string | isBorrowed bool } (all unexported)
+  Member  { id, name string | borrowedBooks []*Book }    (all unexported)
+  Library { books, members }                              (all unexported)
+
+Requirements:
+
+  - Book: Constructor NewBook(title, author string) that rejects empty title/author.
+    Exported getters. Unexported markBorrowed() / markReturned() that only the
+    Library should call.
+  - Member: Constructor NewMember(name string). A method BorrowedCount() int.
+    Unexported addBook(b *Book) / removeBook(bookID string).
+  - Library methods:
+    - AddBook(book *Book)
+    - RegisterMember(member *Member)
+    - BorrowBook(memberID, bookID string) error — validates both exist, book is
+      available, then calls the unexported helpers on Book and Member
+    - ReturnBook(memberID, bookID string) error — reverse of borrow
+  - In main, demonstrate: add books, register members, borrow, return, try to
+    borrow an already-borrowed book
+
+The point: main (outside the package) cannot call markBorrowed() or addBook()
+directly — all state changes are forced through Library methods.

@@ -1,0 +1,19 @@
+Exercise 2 — Timeout with select
+
+Simulate a slow operation and use select to time it out.
+
+Function:
+
+  fetchData(ch chan<- string)
+  - Sleeps for a random duration between 0 and 3 seconds
+  - Sends "data ready" to the channel
+
+Main:
+
+  - Create an unbuffered string channel
+  - Launch fetchData as a goroutine
+  - Use select with two cases: receive from the channel, or
+    time.After(2 * time.Second)
+  - Print "received: data ready" or "request timed out" depending on
+    which case fires
+  - Run several times to see both outcomes

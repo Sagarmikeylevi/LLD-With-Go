@@ -1,0 +1,20 @@
+Exercise 4 — Cancellable pipeline
+
+Build a two-stage pipeline where cancelling the context stops both stages.
+
+Functions:
+
+  - generate(ctx context.Context) <-chan int — produces an infinite
+    stream of integers (1, 2, 3, ...); uses select on each send so it
+    exits when ctx.Done() fires; closes output channel on return
+  - square(ctx context.Context, in <-chan int) <-chan int — squares
+    each value; also exits if ctx.Done() fires; closes output on return
+
+Main:
+
+  - Create a context with WithCancel
+  - Run the pipeline: generate -> square
+  - Print values from the final channel; after 3 results, call cancel()
+    and break
+  - Print "pipeline cancelled: <err>"
+  - Both goroutines exit cleanly — no goroutine leak

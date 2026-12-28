@@ -1,0 +1,30 @@
+Exercise 3 — Fan-out and fan-in (order discount processor)
+
+Process orders in parallel using fan-out/fan-in.
+
+Structs:
+
+  Order { ID int | Price float64 }
+  DiscountedOrder { ID int | Original float64 | Discounted float64 }
+
+Constant:
+
+  DISCOUNTRATE = 0.10
+
+Functions:
+
+  - orderSource(orders []Order) <-chan Order — sends all orders into a
+    buffered channel, closes when done
+  - applyDiscount(id int, in <-chan Order) <-chan DiscountedOrder — reads
+    from shared input, sleeps 50ms per order, computes Discounted =
+    Price * (1 - DISCOUNTRATE), closes output when input is exhausted
+  - fanOut(in <-chan Order, numWorkers int) []<-chan DiscountedOrder —
+    starts numWorkers applyDiscount workers on the same input channel
+  - fanIn(channels ...<-chan DiscountedOrder) <-chan DiscountedOrder —
+    merges all worker channels into one using a WaitGroup and forwarding
+    goroutines
+
+Main:
+
+  - Create 9 orders, fan out to 3 workers, merge results, print each
+  - Results arrive out of order — workers race to finish

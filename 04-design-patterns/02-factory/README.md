@@ -225,36 +225,3 @@ Use a factory when:
 | Using Factory Method when Simple Factory is enough | Unnecessary indirection | Start with a simple factory function; add the creator interface only when you need callers to extend it |
 | Not handling unknown types | Silent nil dereference or panic | Always return an error for unrecognized type keys |
 | One giant factory that builds unrelated things | Hard to maintain; violates SRP | One factory per product family |
-
-## Exercises
-
-**Exercise 1 — Vehicle factory:**
-
-Build a vehicle creation system using the Simple Factory:
-
-- `Vehicle` interface with two methods: `Drive() string` and `FuelType() string`
-- Three concrete types:
-  - `Car` — `Drive` returns `"Driving a car"`, `FuelType` returns `"petrol"`
-  - `Truck` — `Drive` returns `"Driving a truck"`, `FuelType` returns `"diesel"`
-  - `Bicycle` — `Drive` returns `"Riding a bicycle"`, `FuelType` returns `"none"`
-- `NewVehicle(vehicleType string) (Vehicle, error)` factory function — returns an error for unknown types
-- Write tests that verify:
-  - Each type returns the correct `Drive` and `FuelType` values
-  - An unknown type returns a non-nil error and a nil vehicle
-
-**Exercise 2 — Logger factory with Factory Method:**
-
-Build a logging system using the Factory Method pattern:
-
-- `Logger` interface: `Log(level, message string)`
-- Two concrete loggers:
-  - `ConsoleLogger` — prints `[LEVEL] message` to stdout
-  - `FileLogger` — has a `filename string`; `Log` appends `[LEVEL] message` to that file
-- `LoggerFactory` creator interface: `CreateLogger() Logger`
-- `ConsoleLoggerFactory` and `FileLoggerFactory` as concrete creators
-  - `FileLoggerFactory` holds the `filename` it passes to `FileLogger`
-- A `AppService` struct that holds a `LoggerFactory` and calls `CreateLogger` on first use
-- Write tests that verify:
-  - `ConsoleLoggerFactory` produces a logger that logs without error
-  - `FileLoggerFactory` produces a logger that writes to the correct file
-  - Swapping the factory in `AppService` changes which logger is used

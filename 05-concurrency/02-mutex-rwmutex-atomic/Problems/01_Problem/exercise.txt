@@ -1,0 +1,22 @@
+Exercise 1 — Thread-safe counter
+
+Build a SafeCounter struct that can be incremented and decremented
+concurrently.
+
+Struct:
+
+  SafeCounter { value int (unexported) | mu sync.RWMutex }
+
+Methods:
+
+  - Increment() — write lock, increments value
+  - Decrement() — write lock, decrements value
+  - Value() int — read lock, returns value
+
+Main:
+
+  - Launch 500 goroutines that each call Increment
+  - Launch 500 goroutines that each call Decrement
+  - Use a WaitGroup to wait for all 1000 goroutines
+  - After Wait, Value() must return exactly 0
+  - Run with go run -race to confirm no data races

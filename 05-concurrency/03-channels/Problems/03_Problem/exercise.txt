@@ -1,0 +1,18 @@
+Exercise 3 — Buffered channel as semaphore
+
+Use a buffered channel to limit how many goroutines run concurrently.
+
+Function:
+
+  job(id int, sem chan struct{})
+  - Acquires semaphore by sending to sem
+  - Simulates work with time.Sleep(100ms)
+  - Prints "job <id> done"
+  - Releases semaphore by receiving from sem
+
+Main:
+
+  - Create a buffered channel sem with capacity 3
+  - Launch 10 goroutines, each calling job
+  - Use a WaitGroup to wait for all 10 jobs
+  - Observe: jobs complete in batches of ~3, not all at once

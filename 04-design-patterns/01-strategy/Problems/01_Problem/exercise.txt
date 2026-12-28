@@ -1,0 +1,28 @@
+Exercise 1 — Payment processor
+
+Build a payment processing system with the Strategy pattern.
+
+Interface:
+
+  PaymentStrategy { Pay(amount float64) error }
+
+Implementations:
+
+  - CreditCardPayment — has cardNumber string; Pay prints
+    "Paid $X via credit card ending with XXXX" (last 4 digits)
+  - UPIPayment — has upiID string; Pay prints
+    "Paid $X via UPI ending with XXXX" (last 4 digits of upiID)
+  - WalletPayment — has balance float64; Pay deducts from balance, returns
+    an error if balance is insufficient
+
+Context:
+
+  Checkout { strategy PaymentStrategy }
+  - ProcessPayment(amount float64) error
+
+Tests:
+
+  - WalletPayment returns an error when balance is too low
+  - WalletPayment succeeds and deducts the correct balance when funds are
+    sufficient
+  - Checkout delegates to whichever strategy it holds

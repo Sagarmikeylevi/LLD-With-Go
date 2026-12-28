@@ -1,0 +1,20 @@
+Exercise 1 — Build a Library Checkout error system
+
+Build a Library Checkout system focused on proper error handling.
+
+Error definitions:
+
+  Sentinel errors: ErrBookNotFound, ErrMemberNotFound, ErrAlreadyBorrowed
+  Custom error type: BorrowLimitError { MemberID string | CurrentBorrows int | MaxBorrows int }
+
+Requirements:
+
+  - BorrowLimitError implements Error() string
+  - Create a Library struct with a Checkout(memberID, bookID string) method that
+    can return any of the above errors
+  - Write a transfer function that wraps errors from Checkout with context using %w
+  - In main, test all four error cases and handle each differently:
+    - errors.Is for sentinels — print a distinct message for each
+    - errors.As for BorrowLimitError — print how many more books the member
+      can borrow
+    - Catch unknown errors with a fallback

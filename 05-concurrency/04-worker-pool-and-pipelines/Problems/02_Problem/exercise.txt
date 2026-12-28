@@ -1,0 +1,24 @@
+Exercise 2 — Struct pipeline (log processor)
+
+Build a three-stage pipeline that processes log entries as structs.
+
+Types:
+
+  Level string — constants: LEVELINFO, LEVELWARN, LEVELERROR
+  LogEntry { ID int | Level Level | Message string }
+
+Functions:
+
+  - generate(entries []LogEntry) <-chan LogEntry — sends all entries
+    into a buffered channel, closes when done
+  - filterErrors(in <-chan LogEntry) <-chan LogEntry — only forwards
+    entries where Level == LEVELERROR
+  - format(in <-chan LogEntry) <-chan string — transforms each LogEntry
+    into "[<Level>] #<ID>: <Message>"
+
+Main:
+
+  - Create 6 log entries mixing INFO, WARN, and ERROR levels
+  - Chain: generate -> filterErrors -> format
+  - for range the final channel and print each formatted string
+  - Notice: output type changes across stages (LogEntry -> LogEntry -> string)

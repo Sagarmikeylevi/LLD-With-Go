@@ -1,0 +1,18 @@
+Exercise 2 — Test the Hotel booking system from topic 06
+
+Take the hotel booking system code and write comprehensive tests:
+
+  - TestNewRoom — valid room, invalid room type, non-positive price
+  - TestNewGuest — valid guest, empty name
+  - TestNewBooking — valid booking (check totalPrice calculation for different
+    night counts), unavailable room, check-out before check-in
+  - TestHotel_BookRoom — successful booking, no rooms of requested type,
+    all rooms occupied
+  - TestHotel_CancelBooking — successful cancel (room becomes available again),
+    non-existent booking ID
+
+Use table-driven tests where it makes sense (hint: TestNewRoom is a great
+candidate).
+
+This exercise ties together everything from Go foundations: structs, methods,
+interfaces, errors, enums, visibility, and testing.

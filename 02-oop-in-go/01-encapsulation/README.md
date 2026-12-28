@@ -175,27 +175,3 @@ When designing a struct for an LLD problem, walk through this:
 | Setter alternative | Intent-named methods: `Deposit()`, `Withdraw()` |
 | Encapsulation scope | Package level, not struct level |
 | When NOT to hide | Pure data structs with no invariants |
-
-## Exercises
-
-**Exercise 1 — BankAccount:**
-
-Create a `bankaccount` package with an encapsulated `Account` struct:
-
-- Unexported fields: `id` (string), `holderName` (string), `balance` (float64), `frozen` (bool)
-- Constructor: `NewAccount(id, holderName string, initialDeposit float64) (*Account, error)` — reject empty ID, empty name, negative deposit
-- Getters: `ID()`, `HolderName()`, `Balance()`, `IsFrozen()`
-- Methods: `Deposit(amount float64) error`, `Withdraw(amount float64) error`, `Freeze()`, `Unfreeze()`
-- Business rules: can't deposit/withdraw on frozen accounts, can't withdraw more than balance, amounts must be positive
-- Write table-driven tests proving all business rules work and invalid construction is rejected
-
-**Exercise 2 — Inventory item:**
-
-Create an `inventory` package with an encapsulated `Item` struct:
-
-- Unexported fields: `sku` (string), `name` (string), `price` (float64), `quantity` (int)
-- Constructor: `NewItem(sku, name string, price float64, quantity int) (*Item, error)` — validate all fields (no empty strings, price > 0, quantity >= 0)
-- Getters for all fields
-- Methods: `Restock(amount int) error`, `Sell(amount int) error`, `UpdatePrice(newPrice float64) error`
-- Business rules: can't sell more than available, restock/sell amounts must be positive, price must be positive
-- Write tests covering both valid operations and all error paths

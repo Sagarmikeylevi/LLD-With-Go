@@ -391,35 +391,3 @@ func main() {
 | Keep critical sections small | Only protect shared state access — do expensive work outside the lock |
 | Mutex is not reentrant | A goroutine cannot acquire the same Mutex twice — it will deadlock |
 | Embed, don't export | A Mutex that protects a struct's fields should live inside the struct, not be passed separately |
-
-## Exercises
-
-**Exercise 1 — Thread-safe counter:**
-
-Build a `SafeCounter` struct that can be incremented concurrently:
-
-- `SafeCounter` has an unexported `value int` and a `sync.Mutex`
-- Methods: `Increment()`, `Decrement()`, `Value() int`
-- In `main`, launch 500 goroutines that each call `Increment` and 500 that each call `Decrement`, all using a WaitGroup
-- After `Wait`, `Value()` must return exactly 0
-- Run with `go run -race` to confirm there are no data races
-
-**Exercise 2 — Read-heavy cache with RWMutex:**
-
-Build a simple in-memory string cache using `sync.RWMutex`:
-
-- `Cache` struct with an unexported `map[string]string` and a `sync.RWMutex`
-- Methods: `Set(key, value string)`, `Get(key string) (string, bool)`, `Delete(key string)`
-- `Set` and `Delete` must use the write lock; `Get` must use the read lock
-- In `main`, launch 10 writer goroutines (each sets one key) and 100 reader goroutines (each reads a random key) concurrently with a WaitGroup
-- Run with `go run -race` to confirm no data races
-
-**Exercise 3 — Atomic hit counter:**
-
-Build a request hit counter using `sync/atomic`:
-
-- Declare a package-level `var hits atomic.Int64`
-- Write a `RecordHit()` function that atomically increments `hits`
-- Write a `HitCount() int64` function that atomically loads and returns `hits`
-- Launch 1000 goroutines each calling `RecordHit()`, wait for all to finish, then print the total
-- Verify: total must always be exactly 1000 — run it several times to confirm

@@ -1,0 +1,35 @@
+Exercise 1 — Vending machine
+
+Build a vending machine with the State pattern.
+
+Interface:
+
+  VendingMachineState {
+    InsertCoin(v *VendingMachine) error
+    SelectProduct(v *VendingMachine) error
+    Dispense(v *VendingMachine) error
+  }
+
+Context:
+
+  VendingMachine { state VendingMachineState | stock int }
+  - InsertCoin(), SelectProduct(), Dispense()
+  - SetState(s VendingMachineState)
+  - Stock() int
+
+States:
+
+  - IdleState — InsertCoin transitions to HasCoinState; others return error
+  - HasCoinState — SelectProduct transitions to DispensingState;
+    InsertCoin returns "coin already inserted"; Dispense returns error
+  - DispensingState — Dispense decrements stock and transitions to IdleState
+    (or OutOfStockState if stock hits 0); others return error
+  - OutOfStockState — all actions return "out of stock" error
+
+Tests:
+
+  - Full happy path: InsertCoin → SelectProduct → Dispense succeeds and
+    decrements stock
+  - SelectProduct without inserting a coin returns an error
+  - After stock hits 0, further operations return out-of-stock errors
+  - InsertCoin when already in HasCoinState returns an error

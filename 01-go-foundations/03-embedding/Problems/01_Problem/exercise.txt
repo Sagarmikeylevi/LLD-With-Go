@@ -1,0 +1,21 @@
+Exercise 1 — Build a Vehicle Fleet
+
+Build a Vehicle Fleet system using struct embedding.
+
+Structs:
+
+  BaseVehicle { LicensePlate string | Model string | mileage float64 (unexported) }
+  Truck       { embeds *BaseVehicle | cargoCapacity float64 }
+
+Requirements:
+
+  - Constructor NewBaseVehicle(plate, model string, mileage float64) — error if
+    mileage is negative
+  - Method Drive(km float64) that adds to mileage
+  - Method GetMileage() float64
+  - Method Summary() string that returns "[plate] model — 1234.00 km"
+  - Constructor NewTruck(plate, model string, mileage, cargoCapacity float64) —
+    error if cargo capacity is non-positive
+  - Truck shadows Summary() to append " | cargo: 5000.00 kg"
+  - In main, create a Truck, call Drive, and print both t.Summary() and
+    t.BaseVehicle.Summary() to show shadowing vs original

@@ -1,0 +1,30 @@
+Exercise 1 — HTTP server config
+
+Build an HTTP server configuration using functional options.
+
+Struct:
+
+  Server { host string | port int | timeout time.Duration | maxConns int | readOnly bool }
+  (all unexported)
+
+Constructor:
+
+  NewServer(host string, opts ...Option) *Server
+  Defaults: port = 8000, timeout = 15s, maxConns = 10, readOnly = false
+
+Options:
+
+  - WithPort(int)
+  - WithTimeout(time.Duration)
+  - WithMaxConns(int)
+  - WithReadOnly()
+
+Getters:
+
+  Port() int, Timeout() time.Duration, MaxConns() int, IsReadOnly() bool
+
+Tests:
+
+  - A server built with no options has the correct defaults
+  - Each option overrides only its field and leaves others at their defaults
+  - Chaining multiple options applies all of them

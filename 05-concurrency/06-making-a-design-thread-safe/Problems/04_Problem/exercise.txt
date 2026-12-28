@@ -1,0 +1,29 @@
+Exercise 4 — Thread-safe connection pool
+
+Build a fixed-size connection pool that hands out and returns string
+connections.
+
+Struct:
+
+  ConnectionPool { conns []string (unexported) | capacity int | mu sync.Mutex }
+
+Constructor:
+
+  NewConnectionPool(capacity int) *ConnectionPool — fills conns with
+  "conn-1", "conn-2", ... up to capacity
+
+Methods:
+
+  - Acquire() (string, bool) — locks; if len(conns) == 0 returns
+    ("", false); otherwise pops and returns the last connection with true
+  - Release(conn string) — locks; appends conn back to conns
+  - Available() int — locks; returns len(conns)
+
+Main:
+
+  - Create a pool of 5 connections
+  - Launch 20 goroutines; each calls Acquire, prints whether it got a
+    connection, sleeps 10ms if it did, then calls Release
+  - Use a WaitGroup
+  - After all finish, call Available() and verify it returns exactly 5
+  - Run with go run -race to confirm no data races

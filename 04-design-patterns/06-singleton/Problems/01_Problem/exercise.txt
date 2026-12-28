@@ -1,0 +1,21 @@
+Exercise 1 — Configuration manager
+
+Build a thread-safe configuration singleton.
+
+Struct:
+
+  Config { DBHost string | DBPort int | LogLevel string | MaxRetries int }
+
+Functions:
+
+  - InitConfig(path string) error — reads a JSON file and populates the
+    singleton; subsequent calls are no-ops (use sync.Once)
+  - GetConfig() *Config — returns the initialized config; panics with a
+    clear message if called before InitConfig
+
+Tests:
+
+  - GetConfig() returns the same pointer on every call
+  - Calling InitConfig with a valid JSON file populates all fields correctly
+  - GetConfig() panics if called before InitConfig
+  - Two goroutines calling InitConfig concurrently do not race (run with -race)

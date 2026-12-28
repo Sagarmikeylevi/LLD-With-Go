@@ -320,26 +320,3 @@ In LLD interviews you won't write tests, but in this repo **every design gets te
 | `t.Helper()` | Clean error messages from test helpers |
 | Same package vs `_test` package | Internal vs external testing perspective |
 | Test behavior, not implementation | Tests should survive refactors |
-
-## Exercises
-
-Write the code yourself, then paste it back for review.
-
-**Exercise 1 — Calculator with table-driven tests:**
-
-Build a simple `Calculator` struct with methods: `Add(a, b float64) float64`, `Subtract(a, b float64) float64`, `Multiply(a, b float64) float64`, `Divide(a, b float64) (float64, error)` — `Divide` returns an error for division by zero.
-
-Write table-driven tests for **each** method. For `Divide`, include both success cases and the error case. Use `t.Run` for each subtest. Use `t.Fatalf` appropriately when checking errors.
-
-**Exercise 2 — Test the Hotel booking system from topic 06:**
-
-Take your hotel booking system code from the previous topic and write comprehensive tests:
-
-- `TestNewRoom` — valid room, invalid room type, non-positive price
-- `TestNewGuest` — valid guest, empty name
-- `TestNewBooking` — valid booking (check totalPrice calculation for different night counts), unavailable room, check-out before check-in
-- `TestHotel_BookRoom` — successful booking, no rooms of requested type, all rooms occupied
-- `TestHotel_CancelBooking` — successful cancel (room becomes available again), non-existent booking ID
-- Use table-driven tests where it makes sense (hint: `TestNewRoom` is a great candidate)
-
-This exercise ties together everything from Go foundations: structs, methods, interfaces, errors, enums, visibility, and now testing.

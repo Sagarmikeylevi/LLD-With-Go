@@ -1,0 +1,21 @@
+Exercise 1 — Cancellable worker
+
+Build a worker that processes jobs and exits cleanly when its context
+is cancelled.
+
+Function:
+
+  worker(ctx context.Context, id int, jobs <-chan int)
+  - Runs a select loop with two cases:
+    - Process a job: sleep 100ms, print "worker <id>: processing job <n>"
+    - ctx.Done(): print "worker <id>: context cancelled: <err>" and return
+
+Main:
+
+  - Create a context.WithCancel from context.Background()
+  - Create a buffered jobs channel (size 5)
+  - Launch 2 workers with a WaitGroup (wrap worker call in a goroutine
+    that defers wg.Done())
+  - Send 5 jobs into the channel
+  - Sleep 300ms, then call cancel() to stop workers early
+  - Call wg.Wait() — not all jobs may be processed

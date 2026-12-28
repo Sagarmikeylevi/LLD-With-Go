@@ -1,0 +1,12 @@
+Exercise 1 — Calculator with table-driven tests
+
+Build a simple Calculator struct with the following methods:
+
+  - Add(a, b float64) float64
+  - Subtract(a, b float64) float64
+  - Multiply(a, b float64) float64
+  - Divide(a, b float64) (float64, error) — returns an error for division by zero
+
+Write table-driven tests for each method. For Divide, include both success cases
+and the error case. Use t.Run for each subtest. Use t.Fatalf appropriately when
+checking errors.

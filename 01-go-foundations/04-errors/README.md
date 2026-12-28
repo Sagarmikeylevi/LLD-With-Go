@@ -287,13 +287,3 @@ if !ok {
 | `%w` wraps, preserving the chain | Each layer adds context without hiding the root cause |
 | Happy path stays un-indented | Error handling returns early, main logic flows at the left margin |
 | Never panic for expected errors | Errors are normal — they're part of the API contract |
-
-## Exercises
-
-Try these — write the code yourself, then paste it back for review.
-
-1. **Bank account errors:** Create custom error types for a bank account — `InsufficientFundsError`, `AccountNotFoundError`, `InvalidAmountError`. Write a `Transfer(from, to, amount)` function that returns wrapped errors with context. Use `errors.Is` and `errors.As` in `main()` to handle each case differently.
-
-2. **Parking lot errors:** Define sentinel errors and custom error types for a parking lot — `ErrParkingFull`, `ErrAlreadyParked`, `SlotNotAvailableError` (with floor/slot type info). Write a `Park(vehicle)` function that wraps errors through a service layer. Demonstrate unwrapping to extract slot details.
-
-3. **Error chain inspection:** Write a function that takes an `error` and prints the full chain — each layer of wrapping on a separate line. Use `errors.Unwrap()` in a loop. Test it with a 3-layer wrapped error like `handler → service → repository`.

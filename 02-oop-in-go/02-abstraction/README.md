@@ -120,8 +120,8 @@ type ConsoleLogger struct{}
 func (c *ConsoleLogger) Log(msg string) { fmt.Println(msg) }
 
 // Just use the struct directly until you need a second implementation
-type ConsoleLogger struct{}
-func (c *ConsoleLogger) Log(msg string) { fmt.Println(msg) }
+logger := &ConsoleLogger{}
+logger.Log("hello")
 ```
 
 Go's implicit interface satisfaction makes it cheap to introduce an interface later — any type that already has the right methods will satisfy the new interface without code changes. So wait until the second use case appears. This is YAGNI applied to abstraction.
@@ -183,26 +183,3 @@ func (p *ParkingLot) ParkVehicle(v Vehicle) (*Ticket, error) {
 | Accept interfaces, return structs | Abstract inputs, concrete outputs |
 | When to introduce an interface | When you have 2+ implementations, need mocking, or the LLD problem demands extensibility |
 | Encapsulation + Abstraction | Unexported fields (encapsulation) behind intent-named methods and interfaces (abstraction) |
-
-## Exercises
-
-**Exercise 1 — Notification system:**
-
-Design a notification system with proper abstraction:
-
-- Define a `Notifier` interface with a single method: `Send(to, message string) error`
-- Implement two concrete notifiers: `EmailNotifier` and `SMSNotifier` (they can just print to stdout)
-- Create an `AlertService` struct that accepts a `Notifier` (abstraction — it doesn't know which one)
-- `AlertService` has a method `SendAlert(userID, message string) error` that delegates to the notifier
-- Write a `main.go` that creates the service with each notifier and sends alerts
-- Focus on: is the `AlertService` abstracted from the notification channel? Could you add `PushNotifier` without changing `AlertService`?
-
-**Exercise 2 — Storage abstraction:**
-
-Build a simple key-value store with swappable storage:
-
-- Define a `Store` interface: `Save(key string, value string) error`, `Get(key string) (string, error)`, `Delete(key string) error`
-- Implement `InMemoryStore` (uses a map internally)
-- Create a `CacheService` struct that uses `Store` to cache items, with a method `GetOrCompute(key string, compute func() string) string` — returns cached value if it exists, otherwise computes, stores, and returns
-- Write tests for `CacheService` using `InMemoryStore` — test cache hit, cache miss, and delete behavior
-- Then ask yourself: could you swap in a file-based store without touching `CacheService`? That's the test of good abstraction

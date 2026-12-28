@@ -1,0 +1,23 @@
+Exercise 4 — Pipeline with a worker pool stage (URL fetcher)
+
+Combine a pipeline source with a bounded worker pool.
+
+Structs:
+
+  Task { ID int | URL string }
+  FetchResult { TaskID int | Body string }
+
+Functions:
+
+  - taskSource(tasks []Task) <-chan Task — sends all tasks into a
+    buffered channel, closes when done
+  - fetchWorker(id int, tasks <-chan Task, results chan<- FetchResult,
+    wg *sync.WaitGroup) — simulates a network call with time.Sleep(20ms),
+    Body = "response from <URL>"
+
+Main:
+
+  - Create 12 tasks with URLs "url-1" through "url-12"
+  - Start a pool of 3 fetch workers
+  - Use a goroutine to close results after wg.Wait()
+  - Collect and print all results

@@ -1,0 +1,31 @@
+Exercise 1 — Thread-safe bank account
+
+Build a BankAccount that can be used safely from multiple goroutines.
+
+Struct:
+
+  BankAccount { balance float64 (unexported) | mu sync.Mutex }
+
+Constructor:
+
+  NewBankAccount() *BankAccount
+
+Methods:
+
+  - Deposit(amount float64) — locks, adds amount to balance
+  - Withdraw(amount float64) error — locks, returns
+    errors.New("insufficient funds") if amount > balance without
+    modifying balance; otherwise subtracts amount
+  - Balance() float64 — locks, returns balance
+
+The check and decrement in Withdraw must happen under the same lock.
+Do not call Balance() from inside Withdraw.
+
+Main:
+
+  - Create one account
+  - Launch 100 goroutines that each call Deposit(10.0)
+  - Launch 100 goroutines that each call Withdraw(5.0)
+  - Use a WaitGroup to wait for all
+  - After Wait, print Balance() — must always be exactly 500.0
+  - Run with go run -race to confirm no data races

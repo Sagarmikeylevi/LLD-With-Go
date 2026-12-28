@@ -1,0 +1,35 @@
+Exercise 1 — Build a Traffic Control system
+
+Build a Traffic Control system using enums, iota, and bitmask flags.
+
+Enums (in an enums package):
+
+  TrafficLight — iota enum: Unknown, Red, Yellow, Green (skip-zero, add count sentinel)
+  Action       — bitmask flags using 1 << iota: Stop, SlowDown, Go, PedestrianCross
+
+  - String() and IsValid() on TrafficLight
+  - String() on Action that works for both single and combined actions
+    (avoid infinite recursion)
+  - Has(action Action) bool — checks if a combined action contains a specific flag
+  - ActionArr() []Action — returns individual actions from a combined action
+
+Traffic struct (in a traffic package):
+
+  Traffic { Area string | trafficAction map[TrafficLight]Action | activeLight TrafficLight }
+
+  - NewTraffic(area string) — initializes default action mappings:
+    - Red    → Stop | PedestrianCross
+    - Yellow → SlowDown
+    - Green  → Go
+  - ChangeActiveLight(light TrafficLight) error — validates and sets active light
+  - ViewActiveTrafficLight() string — prints area, active light, and its actions
+  - ViewAll() string — prints all lights and their actions
+  - Grant(light TrafficLight, action Action) error — adds an action to a light
+  - Remove(light TrafficLight, action Action) error — revokes an action from a light
+
+In main, demonstrate:
+
+  - Set active light and handle invalid light error
+  - Grant an extra action to a light
+  - Revoke an action from a light
+  - View active light details and all lights

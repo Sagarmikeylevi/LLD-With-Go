@@ -1,0 +1,25 @@
+Exercise 2 — Read-heavy cache with RWMutex
+
+Build a simple in-memory string cache using sync.RWMutex.
+
+Struct:
+
+  Cache { data map[string]string (unexported) | mu sync.RWMutex }
+
+Constructor:
+
+  NewCache() *Cache — initialises the map
+
+Methods:
+
+  - Set(key, value string) — write lock
+  - Get(key string) (string, bool) — read lock
+  - Delete(key string) — write lock
+
+Main:
+
+  - Launch 10 writer goroutines, each sets one key (key-1 through key-10)
+  - Wait for all writers to finish
+  - Launch 100 reader goroutines, each reads a random key
+  - Use a WaitGroup for each batch
+  - Run with go run -race to confirm no data races

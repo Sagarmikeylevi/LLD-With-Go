@@ -1,0 +1,26 @@
+Exercise 1 — Stock price alerts
+
+Build a stock price monitoring system.
+
+Interface:
+
+  StockObserver { OnPriceChange(ticker string, newPrice float64) }
+
+Subject:
+
+  StockTicker { ticker string | price float64 | observers []StockObserver }
+  - Subscribe(o StockObserver)
+  - Unsubscribe(o StockObserver)
+  - SetPrice(price float64) — updates price and notifies all observers
+
+Implementations:
+
+  - AlertObserver — has threshold float64; prints alert only when new price
+    exceeds the threshold
+  - LogObserver — prints every price change
+
+Tests:
+
+  - LogObserver is called on every SetPrice
+  - AlertObserver fires only when the threshold is crossed
+  - After Unsubscribe, an observer no longer receives notifications

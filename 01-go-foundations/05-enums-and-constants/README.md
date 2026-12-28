@@ -325,17 +325,3 @@ The prefix avoids name collisions and makes code self-documenting.
 | Bitmask with `1 << iota` | Combinable flags for permissions, preferences |
 | String-based for serialization | When JSON/DB readability matters more than performance |
 | Prefix names with type | Avoids collisions, self-documenting code |
-
-## Exercise
-
-Write the code yourself, then paste it back for review.
-
-**Library access control system:** Model a library where members have different roles and permissions.
-
-- `MemberRole` enum (Unknown, Student, Teacher, Librarian) — use `iota` with skip-zero, add `String()` and `IsValid()`, use the count sentinel for validation
-- `BookCategory` string-based enum (Fiction, Science, History, Reference) — show when string enums make sense
-- `Permission` bitmask flags (Borrow, Return, Reserve, AddBook, RemoveBook, ManageMembers) — use `1 << iota`
-- Default role permissions: `Student = Borrow | Return`, `Teacher = Borrow | Return | Reserve`, `Librarian = all permissions`
-- Write `HasPermission`, `Grant`, and `Revoke` functions
-- Write a `DescribeAccess(role MemberRole)` function that prints the role name and lists all its permissions in a readable way
-- In `main()`, create members with different roles, check permissions, grant a student Reserve access, revoke a teacher's Reserve access, reject an invalid role — demonstrate everything working together

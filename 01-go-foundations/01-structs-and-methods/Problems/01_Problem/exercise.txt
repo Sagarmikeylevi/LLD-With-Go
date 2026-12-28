@@ -1,0 +1,17 @@
+Exercise 1 — Build a Wallet
+
+Build a Wallet using structs and methods.
+
+Struct:
+
+  Wallet { ownerName string | balance float64 } (both unexported)
+
+Requirements:
+
+  - Constructor NewWallet(owner string, initialBalance float64) that returns an error
+    if balance is negative
+  - Deposit(amount float64) error
+  - Withdraw(amount float64) error — fails if insufficient balance
+  - Balance() float64 — getter
+  - String() string — implements fmt.Stringer, returns something like
+    "Sagar's wallet: ₹1500.00"

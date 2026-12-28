@@ -1,0 +1,29 @@
+Exercise 3 — Request ID through a call chain
+
+Pass a request ID through three layers using context.WithValue.
+
+Types and constants:
+
+  type ctxKey string (unexported)
+  const reqIDKey ctxKey = "requestID"
+
+Helper:
+
+  printReqID(layer string, reqID string) — prints
+  "[<layer>] handling request <reqID>"
+
+Functions:
+
+  - handleHTTP(ctx context.Context) — extracts request ID, calls
+    printReqID with "HandleHTTP", then calls processOrder
+  - processOrder(ctx context.Context) — extracts request ID, calls
+    printReqID with "ProcessOrder", then calls chargePayment
+  - chargePayment(ctx context.Context) — extracts request ID, calls
+    printReqID with "ChargePayment"
+
+Main:
+
+  - Create context with context.WithValue(context.Background(),
+    reqIDKey, "req-7a3f")
+  - Call handleHTTP — the request ID travels through all three layers
+    via the context without being passed as a function argument

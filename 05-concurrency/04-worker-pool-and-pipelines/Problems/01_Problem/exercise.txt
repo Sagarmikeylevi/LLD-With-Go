@@ -1,0 +1,23 @@
+Exercise 1 — Basic worker pool
+
+Build a worker pool that processes jobs and collects results.
+
+Structs:
+
+  Job { ID int | Value int }
+  Result { JobID int | Output int }
+
+Function:
+
+  worker(id int, jobs <-chan Job, results chan<- Result, wg *sync.WaitGroup)
+  - Processes each job: Output = Value * Value
+  - Simulates work with time.Sleep(10ms)
+  - Sends result to results channel
+
+Main:
+
+  - Create 20 jobs (with random values) and a pool of 4 workers
+  - Use a buffered jobs channel and a buffered results channel
+  - Close jobs after all sends
+  - Use a goroutine to close results after wg.Wait()
+  - Collect and print all results from the results channel

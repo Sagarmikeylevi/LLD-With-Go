@@ -1,0 +1,18 @@
+Exercise 1 — Three-stage pipeline with a filter
+
+Build a three-stage pipeline using channels.
+
+Functions:
+
+  - generate(n int) <-chan int — sends integers 1 through n from a
+    goroutine, closes when done, returns the channel
+  - filterEven(in <-chan int) <-chan int — reads from input, only
+    forwards even numbers, drops odd numbers
+  - double(in <-chan int) <-chan int — reads from input, doubles each
+    value, forwards it
+
+Main:
+
+  - Call generate(10), pipe through filterEven, then through double
+  - for range the final channel and print each value
+  - Expected output: 4 8 12 16 20 (2->4, 4->8, 6->12, 8->16, 10->20)

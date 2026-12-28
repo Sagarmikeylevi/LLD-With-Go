@@ -1,0 +1,20 @@
+Exercise 4 — Done channel pattern
+
+Build a worker that can be stopped externally using a done channel.
+
+Function:
+
+  worker(id int, jobs <-chan int, done <-chan struct{}, wg *sync.WaitGroup)
+  - Defers wg.Done()
+  - Runs an infinite select loop with two cases:
+    - Process a job: prints "worker <id>: processing job <n>"
+    - Done channel closed: prints "worker <id>: stopping" and returns
+
+Main:
+
+  - Create a buffered jobs channel (size 5) and an unbuffered done channel
+  - Launch 2 workers as goroutines with a WaitGroup
+  - Send jobs 1 through 3 into jobs
+  - Sleep 50ms to let workers process, then close(done) to stop both
+  - Call wg.Wait()
+  - Notice: closing done once stops all workers simultaneously

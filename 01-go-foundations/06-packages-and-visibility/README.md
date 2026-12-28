@@ -381,25 +381,3 @@ Callers get a `Sender` interface. They don't know or care that it's an `emailSen
 | Return interfaces, accept interfaces | Hide implementation details, enable substitution |
 | Don't stutter | `slot.New()` not `slot.NewSlot()` — the package name is context |
 | `internal/` for true privacy | When you need module-level encapsulation beyond package boundaries |
-
-## Exercise
-
-Write the code yourself, then paste it back for review.
-
-**Hotel room booking system:** Model a hotel booking system that demonstrates package organization and visibility.
-
-Put everything in a single package for now (you'll split it into multiple packages in OOP topics), but use visibility correctly:
-
-- `RoomType` enum (Unknown, Standard, Deluxe, Suite) with `String()` and `IsValid()`
-- `Room` struct with unexported fields (`id`, `roomType`, `pricePerNight`, `isAvailable`) and a `NewRoom` constructor that validates the room type and rejects non-positive prices. Exported getter methods for all fields.
-- `Guest` struct with unexported fields (`id`, `name`, `email`) and a `NewGuest` constructor that rejects empty names. Exported getters.
-- `Booking` struct with unexported fields (`id`, `guest`, `room`, `checkIn`, `checkOut`, `totalPrice`) and a `NewBooking` constructor that validates: room must be available, check-out must be after check-in. It should calculate `totalPrice` based on nights times price per night, and mark the room as unavailable. Exported getters.
-- `Hotel` struct with unexported fields (`name`, `rooms`, `bookings`) and a `NewHotel` constructor. Methods:
-  - `AddRoom(room *Room)` — adds a room
-  - `AvailableRooms(roomType RoomType) []*Room` — returns available rooms of a given type
-  - `BookRoom(guest *Guest, roomType RoomType, checkIn, checkOut time.Time) (*Booking, error)` — finds the first available room of the requested type and books it
-  - `CancelBooking(bookingID string) error` — cancels a booking and makes the room available again
-  - unexported helper `generateID() string` — generates a simple ID (can be a counter or random string)
-- In `main()`, create a hotel with several rooms of different types, create guests, make bookings, try to overbook, cancel a booking and rebook — demonstrate the visibility rules in action
-
-The key learning: no one outside this package can directly set `room.isAvailable = true` or modify `booking.totalPrice`. All state changes go through methods that enforce your business rules.

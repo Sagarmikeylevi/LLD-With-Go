@@ -1,0 +1,22 @@
+Exercise 1 — Parallel task runner with result collection
+
+Build a parallel task runner that collects results from goroutines.
+
+Structs:
+
+  Task { ID int | Name string }
+  Result { TaskID int | Output string }
+
+Function:
+
+  Run(task Task) Result
+  - Simulates work with time.Sleep(50ms)
+  - Returns Result with Output = "processed task <ID>"
+
+Main:
+
+  - Create a slice of 5 tasks
+  - Launch all 5 concurrently using goroutines and a WaitGroup
+  - Collect results in a map[int]Result protected by a sync.Mutex
+  - After Wait, print all results
+  - Total wall time should be ~50ms, not ~250ms

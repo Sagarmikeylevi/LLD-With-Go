@@ -345,27 +345,3 @@ type ParkingLot struct {
 | Polymorphism | Use interfaces, not embedding |
 | When to embed | When promoted methods make sense on the outer type |
 | When NOT to embed | When you just "use" something — use a named field instead |
-
-## Exercises
-
-**Exercise 1 — Vehicle system with composition:**
-
-Build a vehicle system that avoids inheritance entirely:
-
-- Create an `Engine` struct with fields `fuelType` (string) and `horsepower` (int), and methods `Start() string` and `Stop() string`
-- Create a `GPS` struct with a method `CurrentLocation() string` (return a dummy location)
-- Create a `Car` struct that embeds `Engine` and `GPS`, and adds its own fields (`brand`, `model`)
-- Create a `Motorcycle` struct that embeds `Engine` only (no GPS)
-- Demonstrate that `Car` can call `Start()`, `Stop()`, and `CurrentLocation()` directly through promotion
-- Write tests verifying that promoted methods work correctly and that `Car` and `Motorcycle` share no base class
-
-**Exercise 2 — Decorator through composition:**
-
-Build a layered notification system using the decorator pattern:
-
-- Define a `Notifier` interface: `Send(to, message string) error`
-- Implement `BaseNotifier` (prints the message to stdout)
-- Implement `LoggingNotifier` that embeds the `Notifier` interface — logs every call, then delegates to the wrapped notifier
-- Implement `RetryNotifier` that embeds the `Notifier` interface — retries up to N times on error, then delegates
-- Stack them: `RetryNotifier{Notifier: &LoggingNotifier{Notifier: &BaseNotifier{}}}`
-- Write tests proving each layer adds its behavior and that layers can be composed in any order

@@ -309,37 +309,3 @@ Each package is cohesive (one job) and loosely coupled (depends on interfaces, n
 | No `utils` packages | Coincidental cohesion — break into focused packages |
 | Pass what you need | Avoid stamp coupling — pass values, not whole structs |
 | Global state | Hidden coupling — prefer explicit dependency injection |
-
-## Exercises
-
-**Exercise 1 — Refactor a tightly coupled design:**
-
-Start with this tightly coupled order system and refactor it:
-
-Given code (all in one package, concrete dependencies):
-- `OrderService` directly creates a `StripePayment` and calls Stripe-specific methods
-- `OrderService` directly calls `SMTPMailer.SendEmail()` with SMTP-specific config
-- `OrderService` directly writes to a `PostgresDB` with SQL queries
-- All types live in a single `service` package
-
-Refactor to:
-- Define `PaymentProcessor`, `Notifier`, and `OrderStore` interfaces
-- `OrderService` depends only on these interfaces (injected through constructor)
-- Split into separate packages: `order/`, `payment/`, `notification/`, `store/`
-- Write tests for `OrderService` using simple in-memory fakes that satisfy the interfaces
-
-**Exercise 2 — Design a cohesive package structure:**
-
-Design (and implement) the package structure for a **Library Management System**:
-
-- A library has books, members, and loans (a member borrows a book)
-- Books have an ISBN, title, author, and available copies
-- Members have an ID, name, and a list of active loans
-- A loan records which member borrowed which book and the due date
-- Business rules: a member can borrow max 3 books, a book can't be loaned if no copies are available, overdue loans can be flagged
-
-Design the package structure so that:
-- Each package is cohesive (one responsibility, easy to name)
-- Packages depend on interfaces, not concrete types, where possible
-- No package does two unrelated things
-- Write the interfaces, structs, and constructors — implement the borrow/return logic with tests

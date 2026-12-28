@@ -1,0 +1,30 @@
+Exercise 1 — Notification sender
+
+Build a notification system where behaviors can be stacked.
+
+Interface:
+
+  Notifier { Send(to string, message string) error }
+
+Base:
+
+  EmailNotifier — implements Notifier; "sends" an email by appending to a
+  []string log (for testability)
+
+Decorators (each implements Notifier and holds an inner Notifier):
+
+  - LoggingNotifier — prints "Sending to <to>: <message>" before delegating;
+    prints "Send failed: <err>" on error
+  - RetryNotifier — has maxAttempts int; retries the inner Send up to
+    maxAttempts times on error; returns nil on first success
+  - RateLimitedNotifier — has limit int and sent int counter; returns error
+    "rate limit exceeded" once sent >= limit without calling inner
+
+Tests:
+
+  - LoggingNotifier logs before every send attempt
+  - RetryNotifier calls inner multiple times when it fails and returns nil
+    once inner succeeds
+  - RateLimitedNotifier blocks sends beyond the limit
+  - Stacking all three in order RateLimit → Retry → Logging → Email works
+    end-to-end

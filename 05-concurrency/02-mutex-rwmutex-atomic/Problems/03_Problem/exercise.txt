@@ -1,0 +1,15 @@
+Exercise 3 — Atomic hit counter
+
+Build a request hit counter using sync/atomic.
+
+Variables and functions:
+
+  - Package-level var hits atomic.Int64
+  - RecordHit() — atomically increments hits
+  - HitCount() int64 — atomically loads and returns hits
+
+Main:
+
+  - Launch 1000 goroutines, each calling RecordHit()
+  - Use a WaitGroup to wait for all goroutines
+  - Print HitCount() — must always be exactly 1000
