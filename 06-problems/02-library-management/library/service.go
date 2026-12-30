@@ -3,6 +3,7 @@ package library
 import (
 	"errors"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/06-problems/02-library-management/library/entity"
@@ -53,6 +54,7 @@ type BorrowedBookRepository interface {
 }
 
 type Service struct {
+	mu               sync.Mutex
 	libraryRepo      LibraryRepository
 	bookRepo         BookRepository
 	planRepo         PlanRepository
@@ -192,6 +194,8 @@ func (s *Service) SearchBookByTitleAndAuthor(libraryID, title, author string) (*
 }
 
 func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.BorrowedBook, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	_, exists := s.libraryRepo.GetByID(libraryID)
 	if !exists {
 		return nil, errors.New("library not found")
@@ -257,6 +261,8 @@ func (s *Service) BorrowBook(libraryID, memberID, bookID string) (*entity.Borrow
 }
 
 func (s *Service) ReturnBook(libraryID, memberID, bookID string) (float64, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	library, exists := s.libraryRepo.GetByID(libraryID)
 	if !exists {
 		return 0, errors.New("library not found")
