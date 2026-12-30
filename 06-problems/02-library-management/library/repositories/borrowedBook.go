@@ -43,3 +43,7 @@ func (r *borrowedBookRepository) GetActiveBorrow(memberID, bookID string) (*enti
 func (r *borrowedBookRepository) SetActualReturnAt(borrowedBookID string, returnTime time.Time) {
 	r.borrowedBooks[borrowedBookID].ActualReturnAt = &returnTime
 }
+
+func (r *borrowedBookRepository) SetExpectedReturnAt(borrowedBookID string, expectedReturnAt time.Time) {
+	r.borrowedBooks[borrowedBookID].ExpectedReturnAt = expectedReturnAt
+}

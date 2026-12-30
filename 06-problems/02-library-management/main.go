@@ -128,7 +128,7 @@ func main() {
 	fmt.Printf("Borrowed: %s (Due: %s)\n", book3.Title, borrowedBook3.ExpectedReturnAt.Format("2006-01-02"))
 
 	// Simulate: set ExpectedReturnAt to 5 days ago
-	borrowedBook3.ExpectedReturnAt = time.Now().AddDate(0, 0, -5)
+	s.UpdateExpectedReturnAt(borrowedBook3.ID, time.Now().AddDate(0, 0, -5))
 
 	fine3, err := s.ReturnBook(l.ID, member.ID, book3.ID)
 	if err != nil {
