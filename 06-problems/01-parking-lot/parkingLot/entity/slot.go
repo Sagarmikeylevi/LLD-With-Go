@@ -4,7 +4,7 @@ import "github.com/Sagarmikeylevi/LLD-With-Go/06-problems/01-parking-lot/parking
 
 type Slot struct {
 	Id          string
-	Floor       *Floor
+	FloorID     string
 	SlotType    types.Size
 	IsAvailable bool
 }

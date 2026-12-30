@@ -1,8 +1,8 @@
 package entity
 
 type Floor struct {
-	Id         string
-	ParkingLot *ParkingLot
-	FloorNum   int
-	Capacity   int
+	Id           string
+	ParkingLotID string
+	FloorNum     int
+	Capacity     int
 }

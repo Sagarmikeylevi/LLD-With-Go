@@ -2,90 +2,91 @@ package parkinglot
 
 import (
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/06-problems/01-parking-lot/parkingLot/repositories"
 	"github.com/Sagarmikeylevi/LLD-With-Go/06-problems/01-parking-lot/parkingLot/types"
 )
 
-func makeService() (*Service, FloorRepository, SlotRepository) {
-	floorRepo := repositories.NewFloorRepository()
-	slotRepo := repositories.NewSlotRepository()
+func setupParkingLotWithOneSlot(t *testing.T) (*Service, string) {
 	s := NewService(
 		repositories.NewParkingLotRepository(),
-		floorRepo,
-		slotRepo,
+		repositories.NewFloorRepository(),
+		repositories.NewSlotRepository(),
 		repositories.NewVehicleRepository(),
 		repositories.NewTicketRepository(),
 	)
-	return s, floorRepo, slotRepo
-}
-
-func TestParkVehicle_Concurrent(t *testing.T) {
-	s, _, _ := makeService()
 
 	rates := map[types.Size]float64{
 		types.SizeSmall: 10.0,
 	}
 	floorConfig := map[int]map[types.Size]int{
-		1: {types.SizeSmall: 10},
+		1: {types.SizeSmall: 1},
 	}
 
 	pl := s.CreateParkingLot(rates, floorConfig)
+	return s, pl.Id
+}
 
-	const goroutines = 10
+// go test -race -count=100 -run TestConcurrentParkLastSlot .
+func TestConcurrentParkLastSlot(t *testing.T) {
+	s, parkingLotID := setupParkingLotWithOneSlot(t)
+
+	goroutines := 10
+	var successCount int64
 	var wg sync.WaitGroup
 
+	wg.Add(goroutines)
 	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			s.ParkVehicle(pl, types.SizeSmall, "1234567890")
+			_, err := s.ParkVehicle(parkingLotID, types.SizeSmall, "1234567890")
+			if err == nil {
+				atomic.AddInt64(&successCount, 1)
+			}
 		}()
 	}
 
 	wg.Wait()
+
+	if successCount != 1 {
+		t.Errorf("expected 1 successful park, got %d", successCount)
+	}
 }
 
-func TestCreateParkingLot(t *testing.T) {
-	s, floorRepo, slotRepo := makeService()
+// go test -race -count=100 -run TestConcurrentCheckout .
+func TestConcurrentCheckout(t *testing.T) {
+	s, parkingLotID := setupParkingLotWithOneSlot(t)
 
-	rates := map[types.Size]float64{
-		types.SizeSmall:  10.0,
-		types.SizeMedium: 20.0,
-		types.SizeLarge:  30.0,
+	ticket, err := s.ParkVehicle(parkingLotID, types.SizeSmall, "1234567890")
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	floorConfig := map[int]map[types.Size]int{
-		1: {types.SizeSmall: 5, types.SizeMedium: 3, types.SizeLarge: 2},
-		2: {types.SizeSmall: 4, types.SizeMedium: 4, types.SizeLarge: 2},
+	_, err = s.GenerateParkingFee(ticket.Id, ticket.EntryTime.Add(2*60*60*1e9))
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	pl := s.CreateParkingLot(rates, floorConfig)
+	goroutines := 10
+	var successCount int64
+	var wg sync.WaitGroup
 
-	if pl == nil {
-		t.Fatal("expected parking lot, got nil")
-	}
-
-	for size, rate := range rates {
-		if pl.Rates[size] != rate {
-			t.Errorf("rate mismatch for %v: expected %.2f, got %.2f", size, rate, pl.Rates[size])
-		}
-	}
-
-	floors := floorRepo.GetFloors(pl.Id)
-	if len(floors) != len(floorConfig) {
-		t.Errorf("expected %d floors, got %d", len(floorConfig), len(floors))
-	}
-
-	for _, floor := range floors {
-		expectedSlots := floorConfig[floor.FloorNum]
-		for slotType, expectedCount := range expectedSlots {
-			slots := slotRepo.GetAvailableSlotsByType(floor.Id, slotType)
-			if len(slots) != expectedCount {
-				t.Errorf("floor %d, type %v: expected %d slots, got %d",
-					floor.FloorNum, slotType, expectedCount, len(slots))
+	wg.Add(goroutines)
+	for i := 0; i < goroutines; i++ {
+		go func() {
+			defer wg.Done()
+			err := s.ProcessCheckout(ticket.Id)
+			if err == nil {
+				atomic.AddInt64(&successCount, 1)
 			}
-		}
+		}()
+	}
+
+	wg.Wait()
+
+	if successCount != 1 {
+		t.Errorf("expected 1 successful checkout, got %d", successCount)
 	}
 }

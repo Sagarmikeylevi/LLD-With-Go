@@ -15,12 +15,12 @@ func NewFloorRepository() *floorRepository {
 	}
 }
 
-func (r *floorRepository) Add(parkingLot *entity.ParkingLot, floorNum, capacity int) *entity.Floor {
+func (r *floorRepository) Add(parkingLotID string, floorNum, capacity int) *entity.Floor {
 	floor := &entity.Floor{
-		Id:         "floor-" + uuid.NewString(),
-		ParkingLot: parkingLot,
-		FloorNum:   floorNum,
-		Capacity:   capacity,
+		Id:           "floor-" + uuid.NewString(),
+		ParkingLotID: parkingLotID,
+		FloorNum:     floorNum,
+		Capacity:     capacity,
 	}
 
 	r.floors[floor.Id] = floor
@@ -31,7 +31,7 @@ func (r *floorRepository) GetFloors(parkingLotId string) []*entity.Floor {
 	res := []*entity.Floor{}
 
 	for _, floor := range r.floors {
-		if floor.ParkingLot.Id == parkingLotId {
+		if floor.ParkingLotID == parkingLotId {
 			res = append(res, floor)
 		}
 	}

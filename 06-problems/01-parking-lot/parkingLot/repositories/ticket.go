@@ -1,7 +1,6 @@
 package repositories
 
 import (
-	"sync"
 	"time"
 
 	"github.com/Sagarmikeylevi/LLD-With-Go/06-problems/01-parking-lot/parkingLot/entity"
@@ -10,7 +9,6 @@ import (
 )
 
 type ticketRepository struct {
-	mu      sync.Mutex
 	tickets map[string]*entity.Ticket
 }
 
@@ -20,29 +18,23 @@ func NewTicketRepository() *ticketRepository {
 	}
 }
 
-func (r *ticketRepository) GetTicketById(id string) *entity.Ticket {
+func (r *ticketRepository) GetByID(id string) (*entity.Ticket, bool) {
 	ticket, exists := r.tickets[id]
-	if !exists {
-		return nil
-	}
-
-	return ticket
+	return ticket, exists
 }
 
-func (r *ticketRepository) GenerateTicket(parkingLot *entity.ParkingLot, vehicle *entity.Vehicle, slot *entity.Slot, entryTime time.Time) *entity.Ticket {
+func (r *ticketRepository) Add(parkingLotID, vehicleID, slotID string, slotType types.Size, entryTime time.Time) *entity.Ticket {
 	ticket := &entity.Ticket{
-		Id:         "t-" + uuid.NewString(),
-		ParkingLot: parkingLot,
-		Vehicle:    vehicle,
-		Slot:       slot,
-		EntryTime:  entryTime,
-		Status:     types.UnPaid,
+		Id:           "t-" + uuid.NewString(),
+		ParkingLotID: parkingLotID,
+		VehicleID:    vehicleID,
+		SlotID:       slotID,
+		SlotType:     slotType,
+		EntryTime:    entryTime,
+		Status:       types.UnPaid,
 	}
 
-	r.mu.Lock()
-	defer r.mu.Unlock()
 	r.tickets[ticket.Id] = ticket
-
 	return r.tickets[ticket.Id]
 }
 

@@ -25,3 +25,8 @@ func (r *parkingLotRepository) Add(rates map[types.Size]float64) *entity.Parking
 	r.parkingLots[pl.Id] = pl
 	return r.parkingLots[pl.Id]
 }
+
+func (r *parkingLotRepository) GetByID(id string) (*entity.ParkingLot, bool) {
+	pl, exists := r.parkingLots[id]
+	return pl, exists
+}

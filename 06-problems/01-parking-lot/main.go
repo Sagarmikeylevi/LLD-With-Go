@@ -29,77 +29,64 @@ func main() {
 		2: {types.SizeSmall: 4, types.SizeMedium: 4, types.SizeLarge: 2},
 	}
 
+	// 1. Create Parking Lot
+	fmt.Println("--- Create Parking Lot ---")
 	pl := s.CreateParkingLot(rates, floorConfig)
+	fmt.Printf("Parking Lot created: ID=%s\n", pl.Id)
 
-	ticket, err := s.ParkVehicle(pl, types.SizeMedium, "9876543210")
+	// 2. Park Vehicles
+	fmt.Println("\n--- Park Vehicles ---")
+	ticket, err := s.ParkVehicle(pl.Id, types.SizeMedium, "9876543210")
 	if err != nil {
 		fmt.Println("Error:", err)
-	} else {
-		fmt.Printf("Ticket ID: %s\n", ticket.Id)
-		fmt.Printf("Floor: %d\n", ticket.Slot.Floor.FloorNum)
-		fmt.Printf("Slot ID: %s | Type: %s\n", ticket.Slot.Id, ticket.Slot.SlotType)
-		fmt.Printf("Vehicle: %s | Contact: %s\n", ticket.Vehicle.Id, ticket.Vehicle.ContactNumber)
-		fmt.Printf("Entry Time: %s\n", ticket.EntryTime.Format("2006-01-02 15:04:05"))
-		fmt.Printf("Status: %s\n", ticket.Status)
+		return
 	}
+	fmt.Printf("Ticket: %s | SlotType: %s | Entry: %s\n", ticket.Id, ticket.SlotType, ticket.EntryTime.Format("2006-01-02 15:04:05"))
 
-	fmt.Println("---")
-
-	ticket2, err := s.ParkVehicle(pl, types.SizeLarge, "1234567890")
+	ticket2, err := s.ParkVehicle(pl.Id, types.SizeLarge, "1234567890")
 	if err != nil {
 		fmt.Println("Error:", err)
-	} else {
-		fmt.Printf("Ticket ID: %s\n", ticket2.Id)
-		fmt.Printf("Floor: %d\n", ticket2.Slot.Floor.FloorNum)
-		fmt.Printf("Slot ID: %s | Type: %s\n", ticket2.Slot.Id, ticket2.Slot.SlotType)
-		fmt.Printf("Vehicle: %s | Contact: %s\n", ticket2.Vehicle.Id, ticket2.Vehicle.ContactNumber)
-		fmt.Printf("Entry Time: %s\n", ticket2.EntryTime.Format("2006-01-02 15:04:05"))
-		fmt.Printf("Status: %s\n", ticket2.Status)
+		return
+	}
+	fmt.Printf("Ticket: %s | SlotType: %s | Entry: %s\n", ticket2.Id, ticket2.SlotType, ticket2.EntryTime.Format("2006-01-02 15:04:05"))
+
+	// 3. Checkout without fee (should error)
+	fmt.Println("\n--- Checkout Without Fee ---")
+	err = s.ProcessCheckout(ticket.Id)
+	if err != nil {
+		fmt.Printf("Expected error: %s\n", err)
 	}
 
-	fmt.Println("---")
+	// 4. Invalid exit time (should error)
+	fmt.Println("\n--- Invalid Exit Time ---")
+	_, err = s.GenerateParkingFee(ticket.Id, ticket.EntryTime.Add(-1*time.Hour))
+	if err != nil {
+		fmt.Printf("Expected error: %s\n", err)
+	}
 
-	// Test: checkout without generating fee first (should error)
-	fmt.Println("=== Test: Checkout without fee ===")
-	err = s.ProcessCheckout(ticket)
-	fmt.Println("Expected error:", err)
-
-	fmt.Println("---")
-
-	// Test: invalid exit time — exit before entry (should error)
-	fmt.Println("=== Test: Invalid exit time ===")
-	_, err = s.GenerateParkingFee(ticket, ticket.EntryTime.Add(-1*time.Hour))
-	fmt.Println("Expected error:", err)
-
-	fmt.Println("---")
-
-	// Test: generate fee for ticket1 (medium rate $20/hr, parked 2.5h → ceil = 3h → $60)
-	fmt.Println("=== Test: Generate parking fee ===")
+	// 5. Generate fee (medium rate $20/hr, 2.5h → ceil = 3h → $60)
+	fmt.Println("\n--- Generate Parking Fee ---")
 	exitTime := ticket.EntryTime.Add(2*time.Hour + 30*time.Minute)
-	fee, err := s.GenerateParkingFee(ticket, exitTime)
+	fee, err := s.GenerateParkingFee(ticket.Id, exitTime)
 	if err != nil {
 		fmt.Println("Error:", err)
-	} else {
-		fmt.Printf("Fee: $%.2f (expected $60.00)\n", fee)
-		fmt.Printf("Exit Time stored: %s\n", ticket.ExitTime.Format("2006-01-02 15:04:05"))
+		return
 	}
+	fmt.Printf("Fee: $%.2f (expected $60.00)\n", fee)
 
-	fmt.Println("---")
-
-	// Test: successful checkout
-	fmt.Println("=== Test: Process checkout ===")
-	err = s.ProcessCheckout(ticket)
+	// 6. Checkout
+	fmt.Println("\n--- Process Checkout ---")
+	err = s.ProcessCheckout(ticket.Id)
 	if err != nil {
 		fmt.Println("Error:", err)
-	} else {
-		fmt.Printf("Status: %s\n", ticket.Status)
-		fmt.Printf("Slot available: %v\n", ticket.Slot.IsAvailable)
+		return
 	}
+	fmt.Println("Checkout successful")
 
-	fmt.Println("---")
-
-	// Test: double checkout (should error)
-	fmt.Println("=== Test: Double checkout ===")
-	err = s.ProcessCheckout(ticket)
-	fmt.Println("Expected error:", err)
+	// 7. Double checkout (should error)
+	fmt.Println("\n--- Double Checkout ---")
+	err = s.ProcessCheckout(ticket.Id)
+	if err != nil {
+		fmt.Printf("Expected error: %s\n", err)
+	}
 }

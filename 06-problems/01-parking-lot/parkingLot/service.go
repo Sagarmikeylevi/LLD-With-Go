@@ -14,16 +14,16 @@ import (
 
 type ParkingLotRepository interface {
 	Add(rates map[types.Size]float64) *entity.ParkingLot
+	GetByID(id string) (*entity.ParkingLot, bool)
 }
 
 type FloorRepository interface {
-	Add(parkingLot *entity.ParkingLot, floorNum, capacity int) *entity.Floor
+	Add(parkingLotID string, floorNum, capacity int) *entity.Floor
 	GetFloors(parkingLotId string) []*entity.Floor
 }
 
 type SlotRepository interface {
-	Add(floor *entity.Floor, slotType types.Size) *entity.Slot
-	GetAvailableSlotsByType(floorId string, slotType types.Size) []*entity.Slot
+	Add(floorID string, slotType types.Size) *entity.Slot
 	ClaimSlot(floorId string, slotType types.Size) *entity.Slot
 	MarkSlotAvailable(slotId string)
 }
@@ -33,13 +33,14 @@ type VehicleRepository interface {
 }
 
 type TicketRepository interface {
-	GetTicketById(id string) *entity.Ticket
-	GenerateTicket(parkingLot *entity.ParkingLot, vehicle *entity.Vehicle, slot *entity.Slot, entryTime time.Time) *entity.Ticket
+	GetByID(id string) (*entity.Ticket, bool)
+	Add(parkingLotID, vehicleID, slotID string, slotType types.Size, entryTime time.Time) *entity.Ticket
 	StoreFeeDetails(ticketId string, price float64, exitTime time.Time) *entity.Ticket
 	Pay(ticketId string)
 }
 
 type Service struct {
+	mu             sync.Mutex
 	parkinglotRepo ParkingLotRepository
 	floorRepo      FloorRepository
 	slotRepo       SlotRepository
@@ -57,9 +58,8 @@ func NewService(parkinglotRepo ParkingLotRepository, floorRepo FloorRepository, 
 	}
 }
 
-func (s *Service) CreateParkingLot(rates map[types.Size]float64, floorConfig map[int]map[types.Size]int) *entity.ParkingLot {
+func (s *Service) CreateParkingLot(rates map[types.Size]float64, floorConfig map[int]map[types.Size]int) entity.ParkingLot {
 	pl := s.parkinglotRepo.Add(rates)
-	var wg sync.WaitGroup
 
 	for floorNum, slots := range floorConfig {
 		capacity := 0
@@ -67,28 +67,31 @@ func (s *Service) CreateParkingLot(rates map[types.Size]float64, floorConfig map
 			capacity += count
 		}
 
-		floor := s.floorRepo.Add(pl, floorNum, capacity)
+		floor := s.floorRepo.Add(pl.Id, floorNum, capacity)
 
 		for slotType, count := range slots {
 			for i := 0; i < count; i++ {
-				wg.Add(1)
-				go func() {
-					defer wg.Done()
-					s.slotRepo.Add(floor, slotType)
-				}()
+				s.slotRepo.Add(floor.Id, slotType)
 			}
 		}
-		wg.Wait()
 	}
 
-	return pl
+	return *pl
 }
 
-func (s *Service) ParkVehicle(parkingLot *entity.ParkingLot, vehicleType types.Size, contactNumber string) (*entity.Ticket, error) {
-	floors := s.floorRepo.GetFloors(parkingLot.Id)
+func (s *Service) ParkVehicle(parkingLotID string, vehicleType types.Size, contactNumber string) (entity.Ticket, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	_, exists := s.parkinglotRepo.GetByID(parkingLotID)
+	if !exists {
+		return entity.Ticket{}, errors.New("parking lot not found")
+	}
+
+	floors := s.floorRepo.GetFloors(parkingLotID)
 
 	if len(floors) == 0 {
-		return nil, fmt.Errorf("no floors found for parking lot %s", parkingLot.Id)
+		return entity.Ticket{}, fmt.Errorf("no floors found for parking lot %s", parkingLotID)
 	}
 
 	sort.Slice(floors, func(i, j int) bool {
@@ -109,29 +112,46 @@ func (s *Service) ParkVehicle(parkingLot *entity.ParkingLot, vehicleType types.S
 	}
 
 	if selectedSlot == nil {
-		return nil, fmt.Errorf("no available slot for size %s or larger", vehicleType)
+		return entity.Ticket{}, fmt.Errorf("no available slot for size %s or larger", vehicleType)
 	}
 
 	vehicle := s.vehicleRepo.Add(vehicleType, contactNumber)
 
-	ticket := s.ticketRepo.GenerateTicket(parkingLot, vehicle, selectedSlot, time.Now())
+	ticket := s.ticketRepo.Add(parkingLotID, vehicle.Id, selectedSlot.Id, selectedSlot.SlotType, time.Now())
 
-	return ticket, nil
+	return *ticket, nil
 }
 
-func (s *Service) GenerateParkingFee(ticket *entity.Ticket, exitTime time.Time) (float64, error) {
+func (s *Service) GenerateParkingFee(ticketID string, exitTime time.Time) (float64, error) {
+	ticket, exists := s.ticketRepo.GetByID(ticketID)
+	if !exists {
+		return 0, errors.New("ticket not found")
+	}
+
 	if !exitTime.After(ticket.EntryTime) {
 		return 0, errors.New("invalid exit time")
 	}
 
-	duration := math.Ceil(exitTime.Sub(ticket.EntryTime).Hours())
+	parkingLot, exists := s.parkinglotRepo.GetByID(ticket.ParkingLotID)
+	if !exists {
+		return 0, errors.New("parking lot not found")
+	}
 
-	fee := duration * (ticket.ParkingLot.Rates[ticket.Slot.SlotType])
+	duration := math.Ceil(exitTime.Sub(ticket.EntryTime).Hours())
+	fee := duration * parkingLot.Rates[ticket.SlotType]
 
 	return s.ticketRepo.StoreFeeDetails(ticket.Id, fee, exitTime).Price, nil
 }
 
-func (s *Service) ProcessCheckout(ticket *entity.Ticket) error {
+func (s *Service) ProcessCheckout(ticketID string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	ticket, exists := s.ticketRepo.GetByID(ticketID)
+	if !exists {
+		return errors.New("ticket not found")
+	}
+
 	if ticket.Price == 0 {
 		return fmt.Errorf("fee not generated for ticket %s, call GenerateParkingFee first", ticket.Id)
 	}
@@ -139,9 +159,9 @@ func (s *Service) ProcessCheckout(ticket *entity.Ticket) error {
 	if ticket.Status == types.Paid {
 		return fmt.Errorf("ticket %s is already paid", ticket.Id)
 	}
-	s.ticketRepo.Pay(ticket.Id)
 
-	s.slotRepo.MarkSlotAvailable(ticket.Slot.Id)
+	s.ticketRepo.Pay(ticket.Id)
+	s.slotRepo.MarkSlotAvailable(ticket.SlotID)
 
 	return nil
 }

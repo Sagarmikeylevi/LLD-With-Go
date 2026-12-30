@@ -7,12 +7,13 @@ import (
 )
 
 type Ticket struct {
-	Id         string
-	ParkingLot *ParkingLot
-	Vehicle    *Vehicle
-	Slot       *Slot
-	EntryTime  time.Time
-	ExitTime   time.Time
-	Price      float64
-	Status     types.TicketStatus
+	Id           string
+	ParkingLotID string
+	VehicleID    string
+	SlotID       string
+	SlotType     types.Size
+	EntryTime    time.Time
+	ExitTime     time.Time
+	Price        float64
+	Status       types.TicketStatus
 }
